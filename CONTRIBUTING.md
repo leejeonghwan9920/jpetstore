@@ -7,7 +7,7 @@
 간소화된 Git Flow를 사용합니다.
 
 - `master`: 최종본 브랜치입니다. 발표, 제출, 배포할 상태만 반영합니다.
-- `develop`: 기능 통합 및 테스트용 브랜치입니다.
+- `develop`: 기능 통합 및 테스트용 브랜치입니다. `develop`에 반영되면 GitHub Actions(Deploy)가 서버(http://3.39.9.92:8080/jpetstore/)에 자동 배포합니다. 반영까지 5~10분 걸립니다.
 - `feat/*`, `fix/*` 등: 작업 브랜치입니다. 항상 `develop`에서 만듭니다.
 - 기본 흐름은 `feat/*` -> PR -> `develop` -> 최종 반영 시 PR -> `master`입니다.
 - `master`와 `develop`에는 직접 push하지 않습니다.
@@ -126,7 +126,8 @@ PR을 올리기 전에는 다음 항목을 확인합니다.
 
 ## 7. DB 규칙
 
-- 실행 DB는 MySQL 8이며, 로컬에서는 `docker compose up -d mysql`로 실행합니다. 직접 설치한 MySQL을 쓸 때는 `DB_USERNAME`, `DB_PASSWORD` 환경변수로 본인 계정을 지정합니다.
+- DB는 MySQL 8입니다. 서버는 AWS RDS를 사용합니다.
+- 로컬 DB는 직접 설치한 MySQL을 쓰거나 `docker compose up -d mysql`로 실행합니다. 직접 설치한 MySQL을 쓸 때는 `DB_USERNAME`, `DB_PASSWORD` 환경변수로 본인 계정을 지정합니다.
 - 앱이 시작할 때 `database/mysql/`의 스크립트로 `jpetstore` DB, 테이블, 초기 데이터가 자동으로 만들어집니다. 이미 있는 테이블과 데이터는 건너뜁니다.
 - 기존 Mapper가 테이블 이름을 대문자로 쓰므로 MySQL은 `lower_case_table_names=1`로 실행합니다. `docker-compose.yaml`에 설정되어 있으며, 서버에 MySQL을 직접 설치할 때도 같은 설정이 필요합니다.
 - 스키마와 초기 데이터는 MySQL 스크립트(`src/main/resources/database/mysql/`)로 관리합니다. 테이블은 `create table if not exists`, 초기 데이터는 `INSERT IGNORE`로 작성합니다.
