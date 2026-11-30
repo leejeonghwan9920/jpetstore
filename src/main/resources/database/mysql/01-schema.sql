@@ -164,3 +164,139 @@ create table if not exists sequence
     nextid             int          not null,
     constraint pk_sequence primary key (name)
 );
+
+-- Pet License AI
+
+create table if not exists pet_knowledge (
+    knowledge_id bigint not null auto_increment,
+    productid varchar(10) not null,
+    area varchar(20) not null,
+    title varchar(200) not null,
+    content text not null,
+    importance varchar(10) not null,
+    difficulty varchar(10) not null,
+    key_concepts text null,
+    source varchar(500) null,
+    verified boolean not null default false,
+    constraint pk_pet_knowledge primary key (knowledge_id),
+    constraint fk_pet_knowledge_1 foreign key (productid) references product (productid)
+);
+
+create table if not exists pet_question (
+    question_id bigint not null auto_increment,
+    productid varchar(10) not null,
+    knowledge_id bigint not null,
+    area varchar(20) not null,
+    type varchar(20) not null,
+    difficulty varchar(10) not null,
+    points int not null,
+    question text not null,
+    options text null,
+    answer text not null,
+    key_concepts text null,
+    explanation text null,
+    status varchar(20) not null default 'DRAFT',
+    source_type varchar(10) not null,
+    created_at datetime not null,
+    reviewed_by varchar(80) null,
+    reviewed_at datetime null,
+    published_at datetime null,
+    reject_reason varchar(500) null,
+    index pet_question_product_status (productid, status),
+    constraint pk_pet_question primary key (question_id),
+    constraint fk_pet_question_1 foreign key (productid) references product (productid),
+    constraint fk_pet_question_2 foreign key (knowledge_id) references pet_knowledge (knowledge_id),
+    constraint fk_pet_question_3 foreign key (reviewed_by) references account (userid)
+);
+
+create table if not exists pet_study_log (
+    userid varchar(80) not null,
+    productid varchar(10) not null,
+    completed_at datetime not null,
+    constraint pk_pet_study_log primary key (userid, productid),
+    constraint fk_pet_study_log_1 foreign key (userid) references account (userid),
+    constraint fk_pet_study_log_2 foreign key (productid) references product (productid)
+);
+
+create table if not exists pet_exam (
+    exam_id bigint not null auto_increment,
+    userid varchar(80) not null,
+    productid varchar(10) not null,
+    status varchar(20) not null,
+    total_score int null,
+    pass_score int not null,
+    result varchar(10) null,
+    started_at datetime not null,
+    submitted_at datetime null,
+    retry_available_at datetime null,
+    index pet_exam_user_product (userid, productid),
+    constraint pk_pet_exam primary key (exam_id),
+    constraint fk_pet_exam_1 foreign key (userid) references account (userid),
+    constraint fk_pet_exam_2 foreign key (productid) references product (productid)
+);
+
+create table if not exists pet_exam_question (
+    exam_question_id bigint not null auto_increment,
+    exam_id bigint not null,
+    question_id bigint not null,
+    seq int not null,
+    knowledge_id bigint not null,
+    area varchar(20) not null,
+    type varchar(20) not null,
+    question text not null,
+    options text null,
+    answer text not null,
+    key_concepts text null,
+    explanation text null,
+    difficulty varchar(10) not null,
+    points int not null,
+    constraint pk_pet_exam_question primary key (exam_question_id),
+    constraint uk_pet_exam_question_1 unique (exam_id, seq),
+    constraint fk_pet_exam_question_1 foreign key (exam_id) references pet_exam (exam_id),
+    constraint fk_pet_exam_question_2 foreign key (question_id) references pet_question (question_id)
+);
+
+create table if not exists pet_answer (
+    exam_question_id bigint not null,
+    user_answer text null,
+    correct boolean null,
+    score int null,
+    included_concepts text null,
+    missing_concepts text null,
+    feedback text null,
+    off_topic boolean not null default false,
+    constraint pk_pet_answer primary key (exam_question_id),
+    constraint fk_pet_answer_1 foreign key (exam_question_id) references pet_exam_question (exam_question_id)
+);
+
+create table if not exists pet_certificate (
+    cert_id bigint not null auto_increment,
+    cert_no varchar(20) not null,
+    exam_id bigint not null,
+    userid varchar(80) not null,
+    productid varchar(10) not null,
+    score int not null,
+    issued_at datetime not null,
+    constraint pk_pet_certificate primary key (cert_id),
+    constraint uk_pet_certificate_1 unique (cert_no),
+    constraint uk_pet_certificate_2 unique (exam_id),
+    constraint fk_pet_certificate_1 foreign key (exam_id) references pet_exam (exam_id),
+    constraint fk_pet_certificate_2 foreign key (userid) references account (userid),
+    constraint fk_pet_certificate_3 foreign key (productid) references product (productid)
+);
+
+create table if not exists pet_exam_policy (
+    productid varchar(10) not null,
+    risk_level varchar(20) not null,
+    pass_score int not null,
+    area_weights varchar(200) null,
+    constraint pk_pet_exam_policy primary key (productid),
+    constraint fk_pet_exam_policy_1 foreign key (productid) references product (productid)
+);
+
+create table if not exists pet_admin (
+    userid varchar(80) not null,
+    created_at datetime not null,
+    constraint pk_pet_admin primary key (userid),
+    constraint fk_pet_admin_1 foreign key (userid) references account (userid)
+);

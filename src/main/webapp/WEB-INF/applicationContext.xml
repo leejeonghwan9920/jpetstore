@@ -43,6 +43,7 @@
     <jdbc:initialize-database data-source="dataSource" enabled="${DB_INIT:true}">
         <jdbc:script location="classpath:database/mysql/01-schema.sql" encoding="UTF-8" />
         <jdbc:script location="classpath:database/mysql/02-dataload.sql" encoding="UTF-8" />
+        <jdbc:script location="classpath:database/mysql/03-pet-dataload.sql" encoding="UTF-8" />
     </jdbc:initialize-database>
 
     <!-- transaction manager, use DataSourceTransactionManager" for JDBC local tx -->
@@ -60,6 +61,7 @@
     <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
         <property name="dataSource" ref="dataSource" />
         <property name="typeAliasesPackage" value="org.mybatis.jpetstore.domain" />
+        <property name="typeHandlersPackage" value="org.mybatis.jpetstore.mapper.typehandler" />
     </bean>
 
     <!-- scan for mappers and let them be autowired -->

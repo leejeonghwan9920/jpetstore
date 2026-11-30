@@ -128,6 +128,7 @@ PR을 올리기 전에는 다음 항목을 확인합니다.
 - 앱이 시작할 때 `database/mysql/`의 스크립트로 `jpetstore` DB, 테이블, 초기 데이터가 자동으로 만들어집니다. 이미 있는 테이블과 데이터는 건너뜁니다.
 - 기존 Mapper가 테이블 이름을 대문자로 쓰므로 MySQL은 `lower_case_table_names=1`로 실행합니다. `docker-compose.yaml`에 설정되어 있으며, 서버에 MySQL을 직접 설치할 때도 같은 설정이 필요합니다.
 - 스키마와 초기 데이터는 MySQL 스크립트(`src/main/resources/database/mysql/`)로 관리합니다. 테이블은 `create table if not exists`, 초기 데이터는 `INSERT IGNORE`로 작성합니다.
+- Pet License 초기 데이터는 `03-pet-dataload.sql`에 둡니다. 선택지·정답·필수 개념 같은 목록 값은 `|`로 구분해 저장합니다.
 - 단위 테스트는 HSQLDB 내장 DB로 실행합니다. 스키마나 초기 데이터를 바꾸면 HSQLDB 스크립트(`jpetstore-hsqldb-schema.sql`, `jpetstore-hsqldb-dataload.sql`)도 함께 수정합니다.
 - 신규 테이블은 `pet_` 접두사를 사용합니다. 회원·상품과 연결되는 데이터는 기존 `ACCOUNT.userid`, `PRODUCT.productid`를 외래키로 참조합니다.
 - 기존 테이블 구조와 기존 초기 데이터를 변경하지 않습니다.
