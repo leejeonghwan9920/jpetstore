@@ -17,13 +17,13 @@
 - Spring MVC 5.3 (Spring Boot 아님)
 - MyBatis 3.5, MyBatis-Spring
 - JSP, JSTL
-- MySQL 8 (실행 DB, 로컬은 Docker Compose 또는 직접 설치한 MySQL)
+- MySQL 8
 - HSQLDB 내장 DB (단위 테스트)
 - Maven Wrapper, Tomcat 9 (Cargo)
 - JUnit 5, Mockito, AssertJ, Selenide (ScreenTransitionIT)
 - 외부 생성형 AI API (문제 초안 생성, 서술형 채점)
 
-배포 및 운영 환경 설정은 도입 시 별도 PR에서 관리합니다.
+배포: `develop`에 반영되면 `.github/workflows/deploy.yaml`이 EC2 서버(AWS, 서울)를 최신 `develop`으로 다시 빌드·재시작합니다. 서버 접속 정보는 저장소 Secrets(`EC2_HOST`, `EC2_SSH_KEY`)로만 관리합니다.
 
 ## 3. Java, Spring, MyBatis 규칙
 
