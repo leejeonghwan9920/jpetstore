@@ -18,8 +18,11 @@ package org.mybatis.jpetstore.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Param;
+import org.mybatis.jpetstore.domain.KnowledgeArea;
 import org.mybatis.jpetstore.domain.Question;
 import org.mybatis.jpetstore.domain.QuestionStatus;
+import org.mybatis.jpetstore.domain.QuestionSummary;
+import org.mybatis.jpetstore.domain.QuestionType;
 
 /**
  * Mapper for pet_question (question bank).
@@ -29,7 +32,11 @@ public interface QuestionMapper {
   Question getQuestion(long questionId);
 
   /** Search for the admin screen. Null conditions are ignored. */
-  List<Question> getQuestionList(@Param("productId") String productId, @Param("status") QuestionStatus status);
+  List<Question> getQuestionList(@Param("productId") String productId, @Param("area") KnowledgeArea area,
+      @Param("type") QuestionType type, @Param("status") QuestionStatus status);
+
+  /** Number and points of PUBLISHED questions by product and area. Every product is included. */
+  List<QuestionSummary> getPublishedSummaryList();
 
   /** Questions that can be given in an exam. */
   List<Question> getPublishedQuestionListByProduct(String productId);

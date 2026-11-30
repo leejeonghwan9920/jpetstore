@@ -41,11 +41,26 @@
       <if test="productId != null and productId != ''">
         productid = #{productId}
       </if>
+      <if test="area != null">
+        AND area = #{area}
+      </if>
+      <if test="type != null">
+        AND type = #{type}
+      </if>
       <if test="status != null">
         AND status = #{status}
       </if>
     </where>
     ORDER BY question_id DESC
+  </select>
+
+  <select id="getPublishedSummaryList" resultType="QuestionSummary">
+    SELECT p.productid AS productId, p.name AS productName, q.area, COUNT(q.question_id) AS questionCount,
+      COALESCE(SUM(q.points), 0) AS totalPoints
+    FROM product p
+    LEFT JOIN pet_question q ON q.productid = p.productid AND q.status = 'PUBLISHED'
+    GROUP BY p.productid, p.name, q.area
+    ORDER BY p.productid, q.area
   </select>
 
   <select id="getPublishedQuestionListByProduct" resultType="Question">

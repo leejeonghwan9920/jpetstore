@@ -318,3 +318,26 @@ body>#Banner {
   background-color:#ccc;
   text-align:left;
 }
+
+/* Pet License screens: common spacing */
+.SectionTitle {
+  margin-top: 4ex;
+}
+
+.PageEnd {
+  clear: both;
+  height: 5ex;
+}
+
+.ClearFloat {
+  clear: both;
+}
+
+.NoWrap {
+  white-space: nowrap;
+}
+
+/* keep the header menu (Sign Out | My Account | Admin | ?) on one line */
+#MenuContent {
+  white-space: nowrap;
+}

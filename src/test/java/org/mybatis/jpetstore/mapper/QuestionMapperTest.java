@@ -26,6 +26,7 @@ import org.mybatis.jpetstore.domain.Difficulty;
 import org.mybatis.jpetstore.domain.KnowledgeArea;
 import org.mybatis.jpetstore.domain.Question;
 import org.mybatis.jpetstore.domain.QuestionStatus;
+import org.mybatis.jpetstore.domain.QuestionSummary;
 import org.mybatis.jpetstore.domain.QuestionType;
 import org.mybatis.jpetstore.domain.SourceType;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,9 +63,21 @@ class QuestionMapperTest {
 
   @Test
   void getQuestionList() {
-    assertThat(mapper.getQuestionList("FI-FW-02", QuestionStatus.DRAFT)).extracting(Question::getQuestionId)
+    assertThat(mapper.getQuestionList("FI-FW-02", null, null, QuestionStatus.DRAFT)).extracting(Question::getQuestionId)
         .containsExactly(9L);
-    assertThat(mapper.getQuestionList(null, null)).hasSize(9);
+    assertThat(mapper.getQuestionList(null, null, null, null)).hasSize(9);
+    assertThat(mapper.getQuestionList("FI-FW-02", KnowledgeArea.ENVIRONMENT, QuestionType.OX, null))
+        .extracting(Question::getQuestionId).containsExactly(9L);
+  }
+
+  @Test
+  void getPublishedSummaryList() {
+    List<QuestionSummary> list = mapper.getPublishedSummaryList();
+
+    assertThat(list).filteredOn(s -> "FI-FW-02".equals(s.getProductId())).hasSize(4)
+        .allSatisfy(s -> assertThat(s.getTotalPoints()).isEqualTo(25));
+    assertThat(list).filteredOn(s -> "FI-SW-01".equals(s.getProductId())).singleElement()
+        .satisfies(s -> assertThat(s.getArea()).isNull());
   }
 
   @Test
