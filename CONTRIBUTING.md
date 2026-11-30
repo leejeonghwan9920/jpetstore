@@ -105,7 +105,7 @@ PR을 올리기 전에는 다음 항목을 확인합니다.
 - 변수와 메서드는 camelCase를 사용합니다.
 - 상수는 UPPER_SNAKE_CASE를 사용합니다.
 - 새로 만드는 클래스는 생성자 주입을 사용합니다. 필드 주입을 쓰는 기존 Controller는 기존 방식을 유지합니다.
-- Java 8 문법만 사용합니다. `var`, `List.of()`, 텍스트 블록, `java.net.http.HttpClient`를 사용하지 않습니다.
+- Java 17 기준으로 작성합니다.
 - 비즈니스 로직은 Controller가 아니라 Service에 둡니다.
 - Mapper는 데이터 접근 책임만 갖도록 유지하고, 인터페이스 메서드 이름과 XML의 id를 일치시킵니다.
 - 외부 AI API는 Service에서 `AiClient` 인터페이스로만 호출하고, HTTP 호출은 Spring `RestTemplate`을 사용합니다.
@@ -124,33 +124,38 @@ PR을 올리기 전에는 다음 항목을 확인합니다.
 
 ## 7. DB 규칙
 
-- 신규 테이블은 `src/main/resources/database/jpetstore-hsqldb-schema.sql`, 초기 데이터는 `jpetstore-hsqldb-dataload.sql`에 추가합니다.
+- 실행 DB는 MySQL 8이며, 로컬에서는 `docker compose up -d mysql`로 실행합니다. 직접 설치한 MySQL을 쓸 때는 `DB_USERNAME`, `DB_PASSWORD` 환경변수로 본인 계정을 지정합니다.
+- 앱이 시작할 때 `database/mysql/`의 스크립트로 `jpetstore` DB, 테이블, 초기 데이터가 자동으로 만들어집니다. 이미 있는 테이블과 데이터는 건너뜁니다.
+- 기존 Mapper가 테이블 이름을 대문자로 쓰므로 MySQL은 `lower_case_table_names=1`로 실행합니다. `docker-compose.yaml`에 설정되어 있으며, 서버에 MySQL을 직접 설치할 때도 같은 설정이 필요합니다.
+- 스키마와 초기 데이터는 MySQL 스크립트(`src/main/resources/database/mysql/`)로 관리합니다. 테이블은 `create table if not exists`, 초기 데이터는 `INSERT IGNORE`로 작성합니다.
+- 단위 테스트는 HSQLDB 내장 DB로 실행합니다. 스키마나 초기 데이터를 바꾸면 HSQLDB 스크립트(`jpetstore-hsqldb-schema.sql`, `jpetstore-hsqldb-dataload.sql`)도 함께 수정합니다.
 - 신규 테이블은 `pet_` 접두사를 사용합니다. 회원·상품과 연결되는 데이터는 기존 `ACCOUNT.userid`, `PRODUCT.productid`를 외래키로 참조합니다.
 - 기존 테이블 구조와 기존 초기 데이터를 변경하지 않습니다.
-- 내장 메모리 DB라 서버를 재시작하면 실행 중 생성된 데이터(응시 기록, 인증서 등)는 초기화됩니다.
+- 이미 있는 테이블의 구조를 바꾼 경우에는 자동으로 반영되지 않습니다. 로컬 `jpetstore` DB를 삭제(Docker는 `docker compose down -v`)한 뒤 앱을 다시 실행합니다. 로컬 DB 데이터가 모두 삭제되므로 주의합니다.
 
 ## 8. 설정 및 보안
 
 - 비밀번호, 토큰, API 키, SSH 키 등 실제 인증 정보는 저장소에 작성하지 않습니다.
-- AI API 키는 환경변수로 주입합니다. `.env`와 `*.properties`는 `.gitignore`에 포함되어 있습니다.
+- AI API 키와 DB 접속 정보(`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)는 환경변수로 주입합니다. `.env`와 `*.properties`는 `.gitignore`에 포함되어 있습니다.
 - 예시가 필요하면 실제 값이 아닌 샘플 값만 문서화합니다.
-- 기존 SQL 초기 데이터 삭제, Git reset, 강제 푸시 등 복구가 어려운 작업은 사전 합의 후 진행합니다.
+- 기존 SQL 초기 데이터 삭제, 공용 DB 데이터 삭제, Git reset, 강제 푸시 등 복구가 어려운 작업은 사전 합의 후 진행합니다.
 
 ## 9. 테스트 및 검증
 
 작업 성격에 맞는 검증을 수행하고 PR에 결과를 남깁니다.
 
-- 빌드·전체 테스트: `./mvnw clean verify` (JDK 21)
+- 빌드·전체 테스트: `./mvnw clean verify` (JDK 21). 화면 전환 테스트가 실제 DB로 실행되므로 먼저 `docker compose up -d mysql`로 DB를 띄웁니다.
 - 단위 테스트: Service처럼 순수 로직이 있는 코드. Mapper와 `AiClient`는 Mockito로 대체합니다.
-- Mapper 테스트: 기존 `MapperTestContext`처럼 내장 DB를 사용합니다.
+- Mapper 테스트: 기존 `MapperTestContext`처럼 HSQLDB 내장 DB를 사용합니다.
 - 화면 전환 테스트: `ScreenTransitionIT`. 구매 제한 등으로 시나리오가 바뀌면 테스트 코드를 수정하되 기존 화면 전환 검증 항목은 유지합니다.
-- 직접 실행 확인: `./mvnw clean package -DskipTests` 후 `./mvnw cargo:run -P tomcat9` → http://localhost:8080/jpetstore/ (j2ee / j2ee)
+- 직접 실행 확인: `docker compose up -d mysql`로 DB를 띄우고 `./mvnw clean package -DskipTests` 후 `./mvnw cargo:run -P tomcat9` → http://localhost:8080/jpetstore/ (j2ee / j2ee)
 
 ## 10. 문서 업데이트 기준
 
 아래 변경이 있으면 관련 문서를 함께 수정합니다.
 
 - 환경변수가 추가되면 이 문서의 설정 및 보안, 테스트 및 검증 항목을 확인합니다.
+- DB 접속 방식이나 Docker 설정이 바뀌면 이 문서의 DB 규칙과 테스트 및 검증 항목을 확인합니다.
 - 패키지 구조나 화면 위치가 바뀌면 CONTRIBUTING, AGENTS를 확인합니다.
 - 협업 규칙이 바뀌면 CONTRIBUTING, AGENTS, PR 템플릿을 확인합니다.
 - DB 구조가 바뀌면 PR에 변경 의도와 주요 변경 내용을 적습니다.
