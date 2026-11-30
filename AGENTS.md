@@ -37,6 +37,8 @@
   - Domain: `domain`.
   - View: `WEB-INF/jsp`. DB나 AI를 직접 호출하지 않습니다.
 - 새 JSP는 `../common/IncludeTop.jsp`와 `../common/IncludeBottom.jsp`를 포함하고 기존 화면 스타일을 따릅니다.
+- 화면 간격은 `jpetstore.css`의 공통 클래스를 사용합니다. 구역 제목(`h3`)은 `SectionTitle`, 페이지 맨 아래는 `<div class="PageEnd"></div>`, 오른쪽 `BackLink` 다음에는 `<div class="ClearFloat"></div>`를 둡니다.
+- `jpetstore.css`를 수정하면 `IncludeTop.jsp`의 CSS 주소 뒤 `?v=날짜`를 새 날짜로 바꿉니다. 바꾸지 않으면 브라우저가 예전 CSS를 계속 사용합니다.
 - 로그인 회원은 기존 Controller처럼 세션의 `accountBean`에서 가져옵니다.
 - 외부 AI API는 Service에서 `AiClient` 인터페이스로만 호출하고, HTTP 호출은 Spring `RestTemplate`을 사용합니다. 테스트에서는 Mock으로 바꿀 수 있어야 합니다.
 - 기존 URL, 요청 파라미터, View 이름, 기존 테이블 구조와 초기 데이터를 변경하지 않습니다. 신규 테이블은 `pet_` 접두사를 사용합니다.
