@@ -118,6 +118,8 @@ PR을 올리기 전에는 다음 항목을 확인합니다.
 
 - 새 화면은 `src/main/webapp/WEB-INF/jsp` 아래에 둡니다. 회원 화면은 `license/`, 관리자 화면은 `admin/`에 둡니다.
 - 새 JSP는 `../common/IncludeTop.jsp`와 `../common/IncludeBottom.jsp`를 포함합니다.
+- 화면 간격은 `jpetstore.css`의 공통 클래스로 맞춥니다. 구역 제목은 `<h3 class="SectionTitle">`, 페이지 맨 아래는 `<div class="PageEnd"></div>`, 오른쪽 위 `BackLink` 다음에는 `<div class="ClearFloat"></div>`를 둡니다.
+- `jpetstore.css`를 수정하면 `IncludeTop.jsp`의 CSS 주소 뒤 `?v=날짜`를 새 날짜로 바꿉니다. 바꾸지 않으면 브라우저가 예전 CSS를 계속 사용합니다.
 - 링크와 이미지 경로는 `${pageContext.request.contextPath}`로 시작합니다.
 - JSP에서 DB나 AI를 직접 호출하지 않고, Controller가 Model에 담아 준 값만 출력합니다.
 - 기존 JPetStore 화면의 구성과 스타일을 따릅니다.
