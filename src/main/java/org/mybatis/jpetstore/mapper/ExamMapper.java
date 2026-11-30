@@ -27,6 +27,12 @@ public interface ExamMapper {
 
   Exam getExam(long examId);
 
+  /** Locks the member row while creating an exam or recording study completion. */
+  String lockUser(String userId);
+
+  /** Locks the exam row to serialize submissions and grading retries. */
+  Exam getExamForUpdate(long examId);
+
   /** Exams of a member, newest first. */
   List<Exam> getExamListByUser(String userId);
 
