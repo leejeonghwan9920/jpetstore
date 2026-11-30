@@ -41,6 +41,8 @@
 - 외부 AI API는 Service에서 `AiClient` 인터페이스로만 호출하고, HTTP 호출은 Spring `RestTemplate`을 사용합니다. 테스트에서는 Mock으로 바꿀 수 있어야 합니다.
 - 기존 URL, 요청 파라미터, View 이름, 기존 테이블 구조와 초기 데이터를 변경하지 않습니다. 신규 테이블은 `pet_` 접두사를 사용합니다.
 - DB 스키마나 초기 데이터를 바꿀 때는 MySQL 스크립트와 단위 테스트용 HSQLDB 스크립트를 함께 수정합니다. MySQL 스크립트는 앱 시작 시마다 실행되므로 `create table if not exists`, `INSERT IGNORE`로 작성합니다.
+- 선택지, 정답, 필수 개념 같은 목록 값은 도메인에서 `List<String>`으로 다루고, DB에는 `|`로 구분한 문자열로 저장합니다(`StringListTypeHandler`).
+- 관리자 화면 URL은 `/admin/`으로 시작합니다. `AdminInterceptor`가 로그인과 관리자(`pet_admin`) 여부를 확인합니다.
 - 트랜잭션은 기존 `DataSourceTransactionManager`와 `@Transactional`을 사용하고, 변경 시 실패와 롤백 경로를 함께 고려합니다.
 - 새 파일에는 기존 파일과 같은 라이선스 헤더를 붙입니다.
 - 불필요한 전체 리팩토링이나 포맷 변경을 기능 수정과 섞지 않습니다. 단, 빌드 중 포매터가 자동으로 고친 내용은 해당 기능 변경과 함께 커밋합니다.
