@@ -21,6 +21,7 @@ import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.StudyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -41,6 +42,9 @@ public class CatalogController {
   /** The catalog service. */
   @Autowired
   private CatalogService catalogService;
+
+  @Autowired
+  private StudyService studyService;
 
   /**
    * View main.
@@ -90,6 +94,7 @@ public class CatalogController {
       Product product = catalogService.getProduct(productId);
       model.addAttribute("itemList", itemList);
       model.addAttribute("product", product);
+      model.addAttribute("licenseAvailable", studyService.isExamProduct(productId));
     }
     return "catalog/Product";
   }
@@ -110,6 +115,7 @@ public class CatalogController {
     Product product = item.getProduct();
     model.addAttribute("item", item);
     model.addAttribute("product", product);
+    model.addAttribute("licenseAvailable", studyService.isExamProduct(product.getProductId()));
     return "catalog/Item";
   }
 

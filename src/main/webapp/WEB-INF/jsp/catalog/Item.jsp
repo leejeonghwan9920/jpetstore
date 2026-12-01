@@ -15,11 +15,16 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
 <div id="BackLink"><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}">Return to ${product.productId}</a></div>
 
 <div id="Catalog">
+
+    <p><a class="Button" href="${pageContext.request.contextPath}/license/study?productId=${product.productId}">Pet License 사전학습 / 시험</a>
+        <c:if test="${not licenseAvailable}"><span>학습 자료 준비 중</span></c:if>
+    </p>
 
     <table>
         <tr>
