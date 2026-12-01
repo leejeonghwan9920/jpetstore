@@ -17,6 +17,7 @@ package org.mybatis.jpetstore.service;
 
 import java.time.Duration;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -27,6 +28,7 @@ import org.mybatis.jpetstore.domain.ExamQuestion;
 import org.mybatis.jpetstore.domain.ExamResult;
 import org.mybatis.jpetstore.domain.ExamStatus;
 import org.mybatis.jpetstore.domain.QuestionType;
+import org.mybatis.jpetstore.domain.QuestionUsage;
 import org.mybatis.jpetstore.mapper.AnswerMapper;
 import org.mybatis.jpetstore.mapper.CertificateMapper;
 import org.mybatis.jpetstore.mapper.ExamMapper;
@@ -117,7 +119,11 @@ public class ExamService {
       throw new IllegalStateException("학습을 완료한 뒤 시험을 시작해 주세요.");
     }
     ExamPolicy policy = studyService.getPolicy(productId);
-    List<ExamQuestion> questions = questionService.compose(policy, studyService.getKnowledge(productId));
+    Map<Long, Date> lastUsed = new HashMap<>();
+    for (QuestionUsage usage : questionMapper.getQuestionUsageList(userId, productId)) {
+      lastUsed.put(usage.getQuestionId(), usage.getLastUsedAt());
+    }
+    List<ExamQuestion> questions = questionService.compose(policy, studyService.getKnowledge(productId), lastUsed);
     Exam exam = new Exam();
     exam.setUserId(userId);
     exam.setProductId(productId);

@@ -48,4 +48,12 @@
       #{keyConcepts}, #{explanation}, #{difficulty}, #{points})
   </insert>
 
+  <select id="getQuestionUsageList" resultType="QuestionUsage">
+    SELECT q.question_id AS questionId, MAX(e.started_at) AS lastUsedAt
+    FROM pet_exam_question q
+    JOIN pet_exam e ON e.exam_id = q.exam_id
+    WHERE e.userid = #{userId} AND e.productid = #{productId}
+    GROUP BY q.question_id
+  </select>
+
 </mapper>
