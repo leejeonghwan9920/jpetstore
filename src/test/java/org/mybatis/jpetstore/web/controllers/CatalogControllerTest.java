@@ -29,7 +29,7 @@ import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
-import org.mybatis.jpetstore.service.StudyService;
+import org.mybatis.jpetstore.service.ExamService;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
 
@@ -44,7 +44,7 @@ class CatalogControllerTest {
   private CatalogService catalogService;
 
   @Mock
-  private StudyService studyService;
+  private ExamService examService;
 
   /** The catalog controller. */
   @InjectMocks

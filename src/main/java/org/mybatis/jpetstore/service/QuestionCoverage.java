@@ -23,18 +23,15 @@ import org.mybatis.jpetstore.domain.KnowledgeArea;
 /**
  * Published questions of a product, shown on the admin question bank screen.
  * <p>
- * A product is ready for exams when every knowledge area has a published question and the total is 100 points or more.
- * (Simple rule until the exam composition (FR-13) is implemented.)
+ * Whether an exam can start is decided by the real exam rules ({@link ExamService#getPreparationIssue(String)}).
  */
 public class QuestionCoverage {
-
-  /** Minimum total points of published questions. */
-  public static final int REQUIRED_POINTS = 100;
 
   private final String productId;
   private final String productName;
   private final Map<KnowledgeArea, Integer> areaPoints = new EnumMap<>(KnowledgeArea.class);
   private int questionCount;
+  private String preparationIssue;
 
   public QuestionCoverage(String productId, String productName) {
     this.productId = productId;
@@ -82,8 +79,17 @@ public class QuestionCoverage {
     return areaPoints.values().stream().mapToInt(Integer::intValue).sum();
   }
 
+  /** Empty if an exam can start, otherwise the reason (ex. 책임구매 분야의 발행 문제가 부족합니다). */
+  public String getPreparationIssue() {
+    return preparationIssue;
+  }
+
+  public void setPreparationIssue(String preparationIssue) {
+    this.preparationIssue = preparationIssue;
+  }
+
   public boolean isReady() {
-    return areaPoints.values().stream().allMatch(points -> points > 0) && getTotalPoints() >= REQUIRED_POINTS;
+    return preparationIssue != null && preparationIssue.isEmpty();
   }
 
 }
