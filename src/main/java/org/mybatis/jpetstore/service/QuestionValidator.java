@@ -91,6 +91,8 @@ public class QuestionValidator {
       case MULTIPLE_CHOICE:
         if (options.size() != 4 || options.stream().anyMatch(QuestionValidator::isBlank)) {
           errors.add("객관식은 선택지 4개를 모두 입력해야 합니다.");
+        } else if (new HashSet<>(options).size() != 4) {
+          errors.add("객관식 선택지 4개는 서로 달라야 합니다.");
         }
         if (answer.size() != 1 || !Set.of("1", "2", "3", "4").contains(answer.get(0))) {
           errors.add("객관식 정답은 1~4 중 하나여야 합니다.");
