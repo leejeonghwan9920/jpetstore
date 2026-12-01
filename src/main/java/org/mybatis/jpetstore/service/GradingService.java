@@ -16,8 +16,10 @@
 package org.mybatis.jpetstore.service;
 
 import java.text.Normalizer;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import org.mybatis.jpetstore.domain.Answer;
@@ -33,9 +35,10 @@ import org.mybatis.jpetstore.service.ai.AiClient;
 import org.mybatis.jpetstore.service.ai.EssayGradingRequest;
 import org.mybatis.jpetstore.service.ai.EssayGradingResult;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
-/** Grades saved submissions, serializing retries on the exam row. */
+/** Grades saved submissions. AI grading runs outside the transaction; saving serializes on the exam row. */
 @Service
 public class GradingService {
 
@@ -44,18 +47,54 @@ public class GradingService {
   private final AnswerMapper answerMapper;
   private final ExamService examService;
   private final AiClient aiClient;
+  private final TransactionTemplate transactionTemplate;
 
   public GradingService(ExamMapper examMapper, ExamQuestionMapper questionMapper, AnswerMapper answerMapper,
-      ExamService examService, AiClient aiClient) {
+      ExamService examService, AiClient aiClient, PlatformTransactionManager transactionManager) {
     this.examMapper = examMapper;
     this.questionMapper = questionMapper;
     this.answerMapper = answerMapper;
     this.examService = examService;
     this.aiClient = aiClient;
+    this.transactionTemplate = new TransactionTemplate(transactionManager);
   }
 
-  @Transactional
+  /**
+   * Grades a submitted exam. Essays are graded by the AI first, outside any DB transaction, so that a slow AI call does
+   * not hold a connection or the exam row lock. The scores are then saved in one transaction that locks the exam row.
+   *
+   * @param userId
+   *          the member
+   * @param examId
+   *          the exam
+   *
+   * @return the graded exam (GRADING_PENDING if an essay could not be graded)
+   */
   public Exam grade(String userId, long examId) {
+    Exam exam = examService.requireOwner(userId, examMapper.getExam(examId));
+    if (exam.getStatus() == ExamStatus.DONE) {
+      return exam;
+    }
+    if (exam.getStatus() == ExamStatus.READY) {
+      throw new IllegalStateException("답변을 먼저 제출해 주세요.");
+    }
+    Map<Long, EssayGradingResult> essayResults = new HashMap<>();
+    for (ExamQuestion question : questionMapper.getExamQuestionListByExam(examId)) {
+      if (question.getType() != QuestionType.ESSAY) {
+        continue;
+      }
+      Answer answer = answerMapper.getAnswer(question.getExamQuestionId());
+      if (answer != null && answer.getScore() == null) {
+        EssayGradingResult result = gradeEssay(question, answer.getUserAnswer());
+        if (result != null) {
+          essayResults.put(question.getExamQuestionId(), result);
+        }
+      }
+    }
+    return transactionTemplate.execute(status -> saveScores(userId, examId, essayResults));
+  }
+
+  private Exam saveScores(String userId, long examId, Map<Long, EssayGradingResult> essayResults) {
     Exam exam = examService.requireOwner(userId, examMapper.getExamForUpdate(examId));
     if (exam.getStatus() == ExamStatus.DONE) {
       return exam;
@@ -74,7 +113,7 @@ public class GradingService {
       maxScore += question.getPoints();
       if (answer.getScore() == null) {
         if (question.getType() == QuestionType.ESSAY) {
-          EssayGradingResult result = gradeEssay(question, answer.getUserAnswer());
+          EssayGradingResult result = essayResults.get(question.getExamQuestionId());
           if (result == null) {
             pending = true;
             continue;
