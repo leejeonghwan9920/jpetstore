@@ -64,6 +64,20 @@ public class ExamService {
     this.retryDays = retryDays;
   }
 
+  public int getRetryDays() {
+    return retryDays;
+  }
+
+  public String getPreparationIssue(String productId) {
+    try {
+      studyService.requireExamProduct(productId);
+      questionService.compose(studyService.getPolicy(productId), studyService.getKnowledge(productId));
+      return "";
+    } catch (IllegalStateException exception) {
+      return exception.getMessage();
+    }
+  }
+
   public List<Exam> getHistory(String userId, String productId) {
     return examMapper.getExamListByUserAndProduct(userId, productId);
   }

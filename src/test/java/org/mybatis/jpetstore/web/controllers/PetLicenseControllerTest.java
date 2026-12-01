@@ -18,6 +18,7 @@ package org.mybatis.jpetstore.web.controllers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -33,6 +34,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mybatis.jpetstore.domain.Account;
 import org.mybatis.jpetstore.domain.Exam;
 import org.mybatis.jpetstore.domain.ExamStatus;
+import org.mybatis.jpetstore.domain.KnowledgeArea;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.ExamService;
@@ -105,6 +107,35 @@ class PetLicenseControllerTest {
     assertThat(controller.result(1L, session, model)).isEqualTo("license/Result");
     assertThat(model).doesNotContainKeys("questions", "answers");
     verify(examService, never()).getAnswers("j2ee", 1L);
+  }
+
+  @Test
+  void showsPreparationPageForProductWithoutStudyData() {
+    signIn();
+    when(catalogService.getProduct("FL-DSH-01")).thenReturn(new Product());
+    doThrow(new IllegalStateException("자료 준비 중")).when(studyService).requireExamProduct("FL-DSH-01");
+    when(studyService.getKnowledge("FL-DSH-01")).thenReturn(List.of());
+    ExtendedModelMap model = new ExtendedModelMap();
+    assertThat(controller.study("FL-DSH-01", session, model)).isEqualTo("license/Study");
+    assertThat(model.get("studyReady")).isEqualTo(false);
+    assertThat((java.util.Map<?, ?>) model.get("knowledgeByArea")).hasSize(KnowledgeArea.values().length);
+    assertThat(model.get("preparationIssue").toString()).contains("자료를 준비");
+    verify(examService, never()).getPreparationIssue(anyString());
+    verify(studyService, never()).completeStudy(anyString(), anyString());
+    verify(examService, never()).start(anyString(), anyString());
+  }
+
+  @Test
+  void showsMissingPublishedQuestionsWithoutRecordingAnExam() {
+    signIn();
+    when(catalogService.getProduct("FI-FW-02")).thenReturn(new Product());
+    when(studyService.getKnowledge("FI-FW-02")).thenReturn(List.of());
+    when(examService.getPreparationIssue("FI-FW-02")).thenReturn("책임구매 분야의 발행 문제가 부족합니다.");
+    ExtendedModelMap model = new ExtendedModelMap();
+    assertThat(controller.study("FI-FW-02", session, model)).isEqualTo("license/Study");
+    assertThat(model.get("studyReady")).isEqualTo(true);
+    assertThat(model.get("preparationIssue")).isEqualTo("책임구매 분야의 발행 문제가 부족합니다.");
+    verify(examService, never()).start(anyString(), anyString());
   }
 
   private void signIn() {

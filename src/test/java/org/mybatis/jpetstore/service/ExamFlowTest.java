@@ -284,6 +284,18 @@ class ExamFlowTest {
     assertThat(examService.getHistory("j2ee", "FI-FW-02")).isEmpty();
   }
 
+  @Test
+  void preparationChecksDoNotCreateRecordsAndCannotBypassMissingKnowledge() {
+    assertThat(examService.getPreparationIssue("FI-FW-02")).isEmpty();
+    assertThat(examService.getPreparationIssue("FL-DSH-01")).isNotBlank();
+    assertThatThrownBy(() -> studyService.completeStudy("j2ee", "FL-DSH-01")).isInstanceOf(IllegalStateException.class);
+    assertThatThrownBy(() -> examService.start("j2ee", "FL-DSH-01")).isInstanceOf(IllegalStateException.class);
+    assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pet_exam", Integer.class)).isZero();
+    assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pet_study_log", Integer.class)).isZero();
+    jdbc.update("UPDATE pet_question SET status='RETIRED' WHERE question_id=7");
+    assertThat(examService.getPreparationIssue("FI-FW-02")).contains("책임구매");
+  }
+
   private void addResponsibilityQuestions() {
     jdbc.update(
         "INSERT INTO pet_question (question_id,productid,knowledge_id,area,type,difficulty,points,question,answer,"
