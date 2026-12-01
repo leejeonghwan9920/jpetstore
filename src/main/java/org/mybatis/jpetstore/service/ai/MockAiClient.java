@@ -56,8 +56,8 @@ public class MockAiClient implements AiClient {
       String prefix = "[Mock " + (i + 1) + "] ";
       QuestionType type = request.getType();
       if (type == QuestionType.MULTIPLE_CHOICE) {
-        question.setQuestion(
-            prefix + String.format(CHOICE_TEMPLATES.get(i % CHOICE_TEMPLATES.size()), knowledge.getTitle()));
+        String template = CHOICE_TEMPLATES.get(i % CHOICE_TEMPLATES.size());
+        question.setQuestion(prefix + template.formatted(knowledge.getTitle()));
         question.setOptions(List.of(sentence, "특별히 관리하지 않아도 된다.", "어떤 환경에서도 기를 수 있다.", "입양 전에 알아볼 내용이 없다."));
         question.setAnswer(List.of("1"));
       } else if (type == QuestionType.OX) {
@@ -67,8 +67,7 @@ public class MockAiClient implements AiClient {
         question.setQuestion(prefix + "'" + knowledge.getTitle() + "'에서 " + (i + 1) + "번째로 중요한 개념을 쓰시오.");
         question.setAnswer(concepts.isEmpty() ? List.of("mock") : new ArrayList<>(concepts));
       } else {
-        question
-            .setQuestion(prefix + String.format(ESSAY_TEMPLATES.get(i % ESSAY_TEMPLATES.size()), knowledge.getTitle()));
+        question.setQuestion(prefix + ESSAY_TEMPLATES.get(i % ESSAY_TEMPLATES.size()).formatted(knowledge.getTitle()));
         question.setAnswer(List.of(knowledge.getContent()));
         question.setKeyConcepts(new ArrayList<>(concepts));
       }

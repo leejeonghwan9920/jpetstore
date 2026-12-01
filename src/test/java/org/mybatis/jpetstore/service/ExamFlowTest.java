@@ -311,7 +311,8 @@ class ExamFlowTest {
     jdbc.update(
         "INSERT INTO pet_question (question_id,productid,knowledge_id,area,type,difficulty,points,question,answer,"
             + "key_concepts,status,source_type,created_at) VALUES (9001,'FI-FW-02',4,'RESPONSIBILITY','ESSAY','NORMAL',15,"
-            + "'입양 책임을 설명하시오','오랫동안 돌보고 방류하지 않는다','긴 수명|방류 금지|재분양','PUBLISHED','MANUAL',CURRENT_TIMESTAMP)");
+            + "'입양 전 책임을 설명하시오','오래 살고 크게 자라므로 성장에 맞는 수조를 준비한다',"
+            + "'수명 10~15년|성체 크기 약 25~30cm|성장에 따른 수조 교체','PUBLISHED','MANUAL',CURRENT_TIMESTAMP)");
     jdbc.update("INSERT INTO pet_question (question_id,productid,knowledge_id,area,type,difficulty,points,question,"
         + "answer,status,source_type,created_at) SELECT 9002,productid,knowledge_id,area,type,difficulty,points,"
         + "'책임 있는 재분양이 필요한가?',answer,'PUBLISHED',source_type,CURRENT_TIMESTAMP FROM pet_question WHERE question_id=7");

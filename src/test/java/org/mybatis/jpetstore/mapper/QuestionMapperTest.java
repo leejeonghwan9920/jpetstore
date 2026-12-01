@@ -48,7 +48,7 @@ class QuestionMapperTest {
 
     assertThat(question.getType()).isEqualTo(QuestionType.MULTIPLE_CHOICE);
     assertThat(question.getOptions()).hasSize(4);
-    assertThat(question.getAnswer()).containsExactly("2");
+    assertThat(question.getAnswer()).containsExactly("3");
     assertThat(question.getStatus()).isEqualTo(QuestionStatus.PUBLISHED);
     assertThat(question.getPublishedAt()).isNotNull();
   }
@@ -64,8 +64,8 @@ class QuestionMapperTest {
   @Test
   void getQuestionList() {
     assertThat(mapper.getQuestionList("FI-FW-02", null, null, QuestionStatus.DRAFT)).extracting(Question::getQuestionId)
-        .containsExactly(9L);
-    assertThat(mapper.getQuestionList(null, null, null, null)).hasSize(9);
+        .containsExactly(1002L, 1001L, 9L);
+    assertThat(mapper.getQuestionList(null, null, null, null)).hasSize(29);
     assertThat(mapper.getQuestionList("FI-FW-02", KnowledgeArea.ENVIRONMENT, QuestionType.OX, null))
         .extracting(Question::getQuestionId).containsExactly(9L);
   }
