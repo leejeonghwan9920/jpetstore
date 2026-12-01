@@ -88,10 +88,24 @@ public class PetLicenseController {
       }
       return "redirect:/account";
     }
-    studyService.requireExamProduct(productId);
+    boolean studyReady;
+    try {
+      studyService.requireExamProduct(productId);
+      studyReady = true;
+    } catch (IllegalStateException exception) {
+      // Reading preparation status does not record study completion or create an exam.
+      studyReady = false;
+    }
     String userId = member(session);
     Map<KnowledgeArea, List<Knowledge>> grouped = studyService.getKnowledge(productId).stream().collect(
         Collectors.groupingBy(Knowledge::getArea, () -> new EnumMap<>(KnowledgeArea.class), Collectors.toList()));
+    for (KnowledgeArea area : KnowledgeArea.values()) {
+      grouped.putIfAbsent(area, List.of());
+    }
+    model.addAttribute("studyReady", studyReady);
+    model.addAttribute("preparationIssue", studyReady ? examService.getPreparationIssue(productId)
+        : "네 분야의 학습 자료를 준비하고 있습니다. 자료가 준비되면 학습 완료와 시험 응시가 가능합니다.");
+    model.addAttribute("retryDays", examService.getRetryDays());
     model.addAttribute("knowledgeByArea", grouped);
     model.addAttribute("product", product);
     model.addAttribute("policy", studyService.getPolicy(productId));

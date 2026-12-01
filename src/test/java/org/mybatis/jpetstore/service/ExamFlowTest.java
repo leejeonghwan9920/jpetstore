@@ -86,7 +86,7 @@ class ExamFlowTest {
     for (String table : List.of("pet_certificate", "pet_answer", "pet_exam_question", "pet_exam", "pet_study_log")) {
       jdbc.update("DELETE FROM " + table);
     }
-    jdbc.update("DELETE FROM pet_question WHERE question_id=9001");
+    jdbc.update("DELETE FROM pet_question WHERE question_id IN (9001,9002)");
     jdbc.update("UPDATE pet_exam_policy SET risk_level='NORMAL', pass_score=80, "
         + "area_weights='ENVIRONMENT:25|DAILY_CARE:25|LONG_ABSENCE:25|RESPONSIBILITY:25' WHERE productid='FI-FW-02'");
     jdbc.update("UPDATE pet_question SET status='PUBLISHED' WHERE question_id <= 8");
@@ -207,36 +207,43 @@ class ExamFlowTest {
   @Test
   void policyChangesDoNotChangeExistingPassScore() {
     Exam exam = start();
-    jdbc.update(
-        "UPDATE pet_exam_policy SET risk_level='CAUTION', pass_score=85, area_weights=NULL WHERE productid='FI-FW-02'");
+    jdbc.update("UPDATE pet_exam_policy SET risk_level='CAUTION', area_weights=NULL WHERE productid='FI-FW-02'");
     assertThat(examService.getOwnedExam("j2ee", exam.getExamId()).getPassScore()).isEqualTo(80);
+    addResponsibilityQuestions();
     studyService.completeStudy("ACID", "FI-FW-02");
     Exam caution = examService.start("ACID", "FI-FW-02");
     assertThat(caution.getPassScore()).isEqualTo(85);
     assertThat(examService.getQuestions("ACID", caution.getExamId()).stream()
-        .filter(q -> q.getArea() == KnowledgeArea.ENVIRONMENT).mapToInt(ExamQuestion::getPoints).sum()).isEqualTo(40);
+        .filter(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).mapToInt(ExamQuestion::getPoints).sum())
+            .isEqualTo(30);
+    assertThat(examService.getQuestions("ACID", caution.getExamId()))
+        .filteredOn(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).hasSize(3);
+    assertThat(jdbc.queryForObject("SELECT pass_score FROM pet_exam_policy WHERE productid='FI-FW-02'", Integer.class))
+        .isEqualTo(80);
   }
 
   @Test
   void missingHighRiskEssayRejectsStartWithoutLeavingExam() {
+    addResponsibilityQuestions();
+    jdbc.update("UPDATE pet_question SET type='OX', answer='X', key_concepts=NULL WHERE question_id=9001");
     studyService.completeStudy("j2ee", "FI-FW-02");
-    jdbc.update(
-        "UPDATE pet_exam_policy SET risk_level='HIGH_RISK', pass_score=90, area_weights=NULL WHERE productid='FI-FW-02'");
+    jdbc.update("UPDATE pet_exam_policy SET risk_level='HIGH_RISK', area_weights=NULL WHERE productid='FI-FW-02'");
     assertThatThrownBy(() -> examService.start("j2ee", "FI-FW-02")).isInstanceOf(IllegalStateException.class);
     assertThat(examService.getHistory("j2ee", "FI-FW-02")).isEmpty();
   }
 
   @Test
   void highRiskExamRequiresAnEssayAndFortyResponsibilityPoints() {
-    jdbc.update(
-        "INSERT INTO pet_question (question_id,productid,knowledge_id,area,type,difficulty,points,question,answer,"
-            + "key_concepts,status,source_type,created_at) VALUES (9001,'FI-FW-02',4,'RESPONSIBILITY','ESSAY','NORMAL',15,"
-            + "'입양 책임을 설명하시오','오랫동안 돌보고 방류하지 않는다','긴 수명|방류 금지|재분양','PUBLISHED','MANUAL',CURRENT_TIMESTAMP)");
-    jdbc.update(
-        "UPDATE pet_exam_policy SET risk_level='HIGH_RISK', pass_score=90, area_weights=NULL WHERE productid='FI-FW-02'");
+    addResponsibilityQuestions();
+    jdbc.update("UPDATE pet_exam_policy SET risk_level='HIGH_RISK', area_weights=NULL WHERE productid='FI-FW-02'");
     Exam exam = start();
     List<ExamQuestion> questions = examService.getQuestions("j2ee", exam.getExamId());
     assertThat(exam.getPassScore()).isEqualTo(90);
+    assertThat(questions).hasSize(10);
+    assertThat(questions).filteredOn(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).hasSize(4);
+    assertThat(questions.stream().mapToInt(ExamQuestion::getPoints).sum()).isEqualTo(100);
+    examService.submit("j2ee", exam.getExamId(), correctAnswers(exam));
+    assertThat(gradingService.grade("j2ee", exam.getExamId()).getTotalScore()).isEqualTo(100);
     assertThat(questions.stream().filter(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY)
         .mapToInt(ExamQuestion::getPoints).sum()).isEqualTo(40);
     assertThat(questions)
@@ -258,6 +265,45 @@ class ExamFlowTest {
             .getScore()).isNull();
       }
     }
+  }
+
+  @Test
+  void cautionRequiresThreePublishedResponsibilityQuestions() {
+    jdbc.update("UPDATE pet_exam_policy SET risk_level='CAUTION' WHERE productid='FI-FW-02'");
+    assertThat(studyService.getPolicy("FI-FW-02").getPassScore()).isEqualTo(85);
+    assertThatThrownBy(this::start).isInstanceOf(IllegalStateException.class).hasMessageContaining("책임구매");
+    assertThat(examService.getHistory("j2ee", "FI-FW-02")).isEmpty();
+  }
+
+  @Test
+  void highRiskRequiresFourPublishedResponsibilityQuestionsEvenWithEssay() {
+    addResponsibilityQuestions();
+    jdbc.update("UPDATE pet_question SET status='DRAFT' WHERE question_id=9002");
+    jdbc.update("UPDATE pet_exam_policy SET risk_level='HIGH_RISK', area_weights=NULL WHERE productid='FI-FW-02'");
+    assertThatThrownBy(this::start).isInstanceOf(IllegalStateException.class).hasMessageContaining("책임구매");
+    assertThat(examService.getHistory("j2ee", "FI-FW-02")).isEmpty();
+  }
+
+  @Test
+  void preparationChecksDoNotCreateRecordsAndCannotBypassMissingKnowledge() {
+    assertThat(examService.getPreparationIssue("FI-FW-02")).isEmpty();
+    assertThat(examService.getPreparationIssue("FL-DSH-01")).isNotBlank();
+    assertThatThrownBy(() -> studyService.completeStudy("j2ee", "FL-DSH-01")).isInstanceOf(IllegalStateException.class);
+    assertThatThrownBy(() -> examService.start("j2ee", "FL-DSH-01")).isInstanceOf(IllegalStateException.class);
+    assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pet_exam", Integer.class)).isZero();
+    assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pet_study_log", Integer.class)).isZero();
+    jdbc.update("UPDATE pet_question SET status='RETIRED' WHERE question_id=7");
+    assertThat(examService.getPreparationIssue("FI-FW-02")).contains("책임구매");
+  }
+
+  private void addResponsibilityQuestions() {
+    jdbc.update(
+        "INSERT INTO pet_question (question_id,productid,knowledge_id,area,type,difficulty,points,question,answer,"
+            + "key_concepts,status,source_type,created_at) VALUES (9001,'FI-FW-02',4,'RESPONSIBILITY','ESSAY','NORMAL',15,"
+            + "'입양 책임을 설명하시오','오랫동안 돌보고 방류하지 않는다','긴 수명|방류 금지|재분양','PUBLISHED','MANUAL',CURRENT_TIMESTAMP)");
+    jdbc.update("INSERT INTO pet_question (question_id,productid,knowledge_id,area,type,difficulty,points,question,"
+        + "answer,status,source_type,created_at) SELECT 9002,productid,knowledge_id,area,type,difficulty,points,"
+        + "'책임 있는 재분양이 필요한가?',answer,'PUBLISHED',source_type,CURRENT_TIMESTAMP FROM pet_question WHERE question_id=7");
   }
 
   private Exam start() {

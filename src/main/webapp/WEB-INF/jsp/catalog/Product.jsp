@@ -22,9 +22,9 @@
 
 <div id="Catalog">
 
-    <c:if test="${licenseAvailable}">
-        <p><a class="Button" href="${pageContext.request.contextPath}/license/study?productId=${product.productId}">Pet License 학습 / 시험</a></p>
-    </c:if>
+    <p><a class="Button" href="${pageContext.request.contextPath}/license/study?productId=${product.productId}">Pet License 사전학습 / 시험</a>
+        <c:if test="${not licenseAvailable}"><span>학습 자료 준비 중</span></c:if>
+    </p>
 
     <h2>${product.name}</h2>
 
