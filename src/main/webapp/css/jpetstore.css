@@ -406,6 +406,7 @@ body>#Banner {
 .LicenseDialog::backdrop { background: rgba(0, 0, 0, .45); }
 .LicenseDialog .SectionTitle { margin-top: 0; }
 .LicenseTableScroll { overflow-x: auto; margin: 2ex 0; }
+.License caption { text-align: left; padding: 0 0 1ex; color: #555; }
 .License table { width: 100%; }
 .License td, .License th { padding: 1ex; overflow-wrap: anywhere; }
 .LicenseReview td { white-space: pre-wrap; }
