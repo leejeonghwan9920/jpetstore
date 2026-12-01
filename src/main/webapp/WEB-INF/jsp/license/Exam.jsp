@@ -21,11 +21,11 @@
 <div id="BackLink"><a href="${pageContext.request.contextPath}/license/study?productId=${product.productId}">학습 자료 보기</a></div>
 <div class="ClearFloat"></div>
 <div id="Catalog" class="License">
-    <h2><c:out value="${product.name}" /> 시험 응시</h2>
+    <header class="LicenseHeading"><p class="LicenseEyebrow">PET LICENSE</p><h2><c:out value="${product.name}" /> 시험</h2><p class="LicenseLead">배운 내용을 확인해 볼까요?</p></header>
     <ol class="LicenseSteps" aria-label="학습 및 시험 순서"><li>1. 사전학습</li><li aria-current="step">2. 시험 응시</li><li>3. 결과 확인</li></ol>
     <div class="LicensePanel"><p>전체 ${questions.size()}문제 / 총 100점 / 합격 기준 ${exam.passScore}점</p><p>모든 문제에 답변해 주세요. 제출 후에는 답변을 수정할 수 없습니다.</p><p>답변은 제출할 때 저장됩니다. 새로고침하거나 페이지를 벗어나면 입력 중인 답변은 사라질 수 있습니다.</p></div>
     <div id="exam-progress-panel" class="LicensePanel" hidden="hidden">
-        <label for="exam-progress">답변 진행 상황</label> <span id="exam-progress-text" aria-live="polite"></span>
+        <label for="exam-progress">답변 현황</label> <span id="exam-progress-text" aria-live="polite"></span>
         <progress id="exam-progress" max="${questions.size()}" value="0"></progress>
         <nav id="exam-question-nav" class="LicenseNav" aria-label="문제 바로가기"></nav>
     </div>
@@ -46,13 +46,13 @@
                 </c:choose>
             </fieldset>
         </c:forEach>
-        <div class="LicenseActions"><input class="Button" id="exam-submit" type="submit" value="답변 확인 후 제출" /></div>
+        <div class="LicenseActions FormActions"><input class="Button" id="exam-submit" type="submit" value="답변 확인 후 제출" /></div>
     </form>
     <dialog id="exam-submit-dialog" class="LicenseDialog" aria-labelledby="submit-dialog-title">
         <h3 class="SectionTitle" id="submit-dialog-title">시험을 제출할까요?</h3>
         <p>전체 ${questions.size()}문제에 답변했습니다. 제출 후 답변은 수정할 수 없습니다.</p>
         <p>제출하면 채점을 시작합니다. 결과 화면이 나타날 때까지 기다려 주세요.</p>
-        <div class="LicenseActions"><button type="button" id="exam-submit-cancel">답변 다시 확인</button> <button type="button" id="exam-submit-confirm">제출 및 채점</button></div>
+        <div class="LicenseActions FormActions"><button type="button" id="exam-submit-cancel">답변 다시 확인</button> <button type="button" id="exam-submit-confirm">제출 및 채점</button></div>
     </dialog>
 </div>
 <script src="${pageContext.request.contextPath}/js/license-exam.js?v=20261201" defer="defer"></script>

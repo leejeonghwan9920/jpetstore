@@ -355,62 +355,201 @@ body>#Banner {
   white-space: nowrap;
 }
 
-/* Member study and exam pages; keep the shared JPetStore header and colors. */
-#Catalog.License {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 2ex;
-  text-align: left;
-  line-height: 1.6;
+/* Shared JPetStore brand: parrot green, black, and consistent form controls. */
+:root {
+  --pet-green: #a6ce39;
+  --pet-green-hover: #b7da60;
+  --pet-ink: #171917;
+  --pet-muted: #687064;
+  --pet-line: #e0e5db;
+  --pet-soft: #f4f6f0;
 }
 
-.License h2, .License h3, .License h4 {
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--pet-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+#Header {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) auto minmax(200px, 1fr);
+  align-items: center;
+  background: #111;
+  padding: 12px max(24px, calc((100% - 1120px) / 2)) 0;
+}
+
+#Logo, #Menu, #Search {
+  float: none;
+  width: auto;
+  height: auto;
+  min-height: 60px;
+  border: 0;
+  background: transparent;
   line-height: 1.5;
+  display: flex;
+  align-items: center;
 }
 
-.License h4 { margin: 0 0 1ex; }
-.License p { padding: 1ex 0; }
+#LogoContent a { display: inline-flex; align-items: center; gap: 12px; color: #fff; }
+.BrandBird { display: block; width: 54px; height: 60px; overflow: hidden; flex-shrink: 0; }
+.BrandBird img { width: 220px; height: 60px; max-width: none; }
+.BrandName { font-size: 29px; font-weight: 750; letter-spacing: -.8px; }
+#Menu { justify-content: center; padding: 0 20px; }
+#Menu, #Menu a, #Menu a:link, #Menu a:visited { color: #e7ebdf; font-size: 13px; }
+#Menu a:hover { color: var(--pet-green); }
+#MenuContent img { vertical-align: middle; }
+#MenuContent a img { width: 18px; height: auto; }
+#Search { justify-content: flex-end; }
+#SearchContent form { display: flex; gap: 8px; align-items: center; }
+#Search input[type="text"] { width: 130px; min-height: 36px; box-sizing: border-box; border: 1px solid #52574e; border-radius: 6px; padding: 8px 10px; background: #232620; color: #fff; font: inherit; }
+#Search input::placeholder { color: #b6bdb0; }
+#Search input[type="submit"] { border: 0; border-radius: 6px; background: var(--pet-green); color: var(--pet-ink); min-height: 36px; padding: 6px 12px; font: inherit; font-weight: 650; cursor: pointer; }
+#QuickLinks { grid-column: 1 / -1; width: auto; margin: 10px calc(-1 * max(24px, (100% - 1120px) / 2)) 0; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--pet-line); display: flex; justify-content: center; align-items: center; gap: 28px; }
+#QuickLinks a { color: #424b3a; font-weight: 600; font-size: 14px; }
+#QuickLinks a:hover { color: #476512; }
+#QuickLinks > img { display: none; }
+#Content { width: 100%; min-height: 65vh; }
+#Catalog { max-width: 1120px; margin: 0 auto; padding: 32px 24px; }
+#BackLink { margin: 16px max(24px, calc((100% - 1080px) / 2)) 0 0; padding: 0; border: 0; font-size: 14px; }
+#BackLink a { color: var(--pet-muted); }
+#Catalog input[type="submit"], #Catalog button, a.Button, a.Button:link, a.Button:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 10px 20px;
+  background: var(--pet-green);
+  color: var(--pet-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+#Catalog input[type="submit"]:hover, #Catalog button:hover, a.Button:hover { background: var(--pet-green-hover); color: var(--pet-ink); }
+#Footer { clear: both; display: flex; max-width: 1120px; margin: 0 auto; border-top: 1px solid var(--pet-line); }
+#PoweredBy, #Banner { float: none; width: auto; min-height: 70px; height: auto; border: 0; background: #fff; color: var(--pet-muted); line-height: 70px; }
+#PoweredBy { flex: 1; font-size: 12px; }
+#Banner { text-align: right; }
+#Banner img { max-width: 100%; height: auto; }
+
+/* Learning pages use the same content width, type scale, and spacing. */
+#Catalog.License { max-width: 1080px; padding: 40px 24px; text-align: left; line-height: 1.8; }
+.License h2, .License h3, .License h4 { color: var(--pet-ink); line-height: 1.4; letter-spacing: -.5px; }
+.License h2 { font-size: 36px; font-weight: 750; margin: 8px 0; }
+.License h3 { font-size: 22px; }
+.License h4 { font-size: 20px; font-weight: 650; margin: 0 0 12px; }
+.License p { padding: 0; margin: 8px 0; }
 .License [hidden] { display: none !important; }
-.LicenseSteps { display: flex; flex-wrap: wrap; gap: 1ex; padding: 0; list-style: none; }
-.LicenseSteps li { flex: 1; padding: 1ex; background: #ececec; text-align: center; }
-.LicenseSteps [aria-current="step"] { background: #005e21; color: #fff; font-weight: bold; }
-.LicensePanel, .LicenseQuestion { margin: 2ex 0; padding: 2ex; border: 1px solid #ccc; background: #f8f8f8; }
-.LicenseSummary { display: flex; flex-wrap: wrap; gap: 2ex; margin: 0; }
-.LicenseSummary div { flex: 1; min-width: 120px; }
-.LicenseSummary dt { color: #555; }
-.LicenseSummary dd { margin: 0; font-weight: bold; }
-.LicenseNotice { margin: 2ex 0; padding: 2ex; border-left: 4px solid #9b6900; background: #fff7df; }
+.License .SectionTitle { margin: 32px 0 16px; }
+.LicenseBreadcrumb { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--pet-muted); }
+.LicenseBreadcrumb a { color: var(--pet-muted); }
+.LicenseHeading { margin-bottom: 28px; }
+.License .LicenseLead { color: var(--pet-muted); font-size: 19px; margin: 8px 0 16px; }
+.License .LicenseMeta { color: #4b5345; font-size: 14px; }
+.LicenseMeta span, .LicenseExamSummary span { padding: 0 9px; color: #92998b; }
+.LicenseEyebrow { color: #526f1b; font-weight: 650; font-size: 12px; letter-spacing: 1.2px; }
+.LicenseSteps { display: flex; gap: 24px; padding: 0 0 16px; margin: 16px 0 24px; list-style: none; border-bottom: 1px solid var(--pet-line); }
+.LicenseSteps li { color: var(--pet-muted); padding: 6px 0; }
+.LicenseSteps [aria-current="step"] { color: var(--pet-ink); font-weight: 700; border-bottom: 3px solid var(--pet-green); }
+.LicensePanel { margin: 16px 0 24px; padding: 0; border: 0; background: transparent; }
+.LicenseSummary { display: flex; flex-wrap: wrap; gap: 24px; margin: 0; }
+.LicenseSummary dt { color: var(--pet-muted); }
+.LicenseSummary dd { margin: 0; font-weight: 650; }
+.LicenseNotice { margin: 20px 0; padding: 16px 20px; background: var(--pet-soft); border-left: 3px solid var(--pet-green); border-radius: 0 6px 6px 0; }
 .LicenseNotice .SectionTitle { margin-top: 0; }
-.LicenseNav { display: flex; flex-wrap: wrap; gap: 1ex; margin: 2ex 0; }
-.LicenseNav a { display: inline-block; padding: .6ex 1ex; border: 1px solid #ccc; background: #fff; }
-.LicenseNav [data-answered="true"] { border-color: #005e21; background: #e9f4ec; }
-.LicenseArea { scroll-margin-top: 2ex; }
+.LicenseNav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.LicenseNav a { display: inline-block; padding: 6px 12px; border-radius: 6px; background: var(--pet-soft); color: #4d5941; font-size: 14px; }
+.LicenseNav [data-answered="true"] { background: #edf5dc; color: #3c5711; }
+.LicenseStudyNav { gap: 0; border-bottom: 1px solid #d5dbce; margin: 28px 0 32px; }
+.LicenseStudyNav a { flex: 1; min-width: 100px; padding: 13px 8px; background: transparent; border-radius: 0; border-bottom: 3px solid transparent; text-align: center; color: #4f564a; font-size: 16px; font-weight: 600; }
+.LicenseStudyNav a[aria-current="location"], .LicenseStudyNav a:hover { border-bottom-color: var(--pet-green); color: var(--pet-ink); }
+.LicenseNavNote { display: block; font-size: 11px; font-weight: 400; color: var(--pet-muted); }
+.LicenseArea { scroll-margin-top: 24px; }
+.LicenseKnowledge { display: flex; align-items: flex-start; gap: 32px; padding: 0 0 24px; margin: 0 0 24px; border-bottom: 1px solid var(--pet-line); }
+.LicenseKnowledgeBody { flex: 1; min-width: 0; }
+.LicensePetPortrait { flex: 0 0 220px; margin: 0; min-height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--pet-soft); border-radius: 8px; padding: 24px 0; }
+.LicensePetPortrait img { width: 125px; height: 125px; object-fit: contain; border-radius: 50%; }
+.LicensePetPortrait figcaption { margin-top: 10px; color: var(--pet-muted); font-size: 13px; }
 .LicenseText { white-space: pre-wrap; overflow-wrap: anywhere; }
-.LicenseSource { font-size: .9em; color: #555; overflow-wrap: anywhere; }
-.LicenseBadge { display: inline-block; padding: 0 .7ex; background: #e2e2e2; font-size: .85em; }
-.LicenseEmpty { padding: 2ex !important; border: 1px dashed #aaa; background: #fafafa; }
-.LicenseList { padding-left: 3ex; }
-.LicenseList li { margin: 1ex 0; }
-.LicenseActions { margin: 2ex 0; }
-.LicenseActions .Button, .LicenseActions button { display: inline-block; padding: 1ex 2ex !important; font-size: 1em !important; }
-.License button { border: 1px solid #005e21; background: #005e21; color: white; cursor: pointer; }
-.License button:disabled, .License input:disabled { opacity: .65; cursor: wait; }
-.License a:focus-visible, .License button:focus-visible, .License input:focus-visible, .License textarea:focus-visible { outline: 3px solid #9b6900; outline-offset: 2px; }
-.LicenseQuestion { min-width: 0; }
-.LicenseQuestion legend { font-weight: bold; padding: 0 .7ex; }
-.LicenseOption { display: block; padding: 1ex; margin: .6ex 0; background: #ececec; cursor: pointer; }
-.LicenseQuestion textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin-top: 1ex; }
-.LicenseAnswerStatus { display: inline-block; margin-bottom: 1ex; color: #555; }
-.License progress { display: block; width: 100%; accent-color: #005e21; margin-top: 1ex; }
-.LicenseDialog { max-width: 480px; width: calc(100% - 8ex); border: 1px solid #555; padding: 3ex; }
-.LicenseDialog::backdrop { background: rgba(0, 0, 0, .45); }
+.LicenseSource { font-size: 12px; color: var(--pet-muted); overflow-wrap: anywhere; }
+.LicenseBadge { display: inline-block; font-size: 11px; padding: 2px 8px; background: #eef5df; color: #456118; border-radius: 4px; vertical-align: middle; font-weight: 500; }
+.LicenseEmpty { padding: 24px 0 !important; color: var(--pet-muted); border-bottom: 1px solid var(--pet-line); }
+.LicenseExamSummary { padding: 14px 20px !important; background: var(--pet-soft); border-radius: 6px; font-size: 15px; font-weight: 600; }
+.LicenseGuide { margin: 20px 0; }
+.LicenseGuide summary { cursor: pointer; font-weight: 600; }
+.LicenseList { padding-left: 22px; color: #4b5345; }
+.LicenseList li { margin: 10px 0; }
+.LicenseActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0; }
+.LicenseActions form { width: 100%; }
+.LicenseActions label { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.LicenseActions input[type="checkbox"], .LicenseQuestion input[type="radio"] { accent-color: #6e971e; width: 17px; height: 17px; flex-shrink: 0; }
+.LicenseReturn { margin: 24px 0 !important; font-size: 14px; }
+.LicenseReturn a, .License table a { color: #4b671c; text-decoration: underline; text-underline-offset: 3px; }
+.License button:disabled, .License input:disabled { opacity: .6; cursor: wait; }
+.License a:focus-visible, .License button:focus-visible, .License input:focus-visible, .License textarea:focus-visible, .License summary:focus-visible { outline: 3px solid #6b8f22; outline-offset: 3px; }
+.LicenseQuestion { border: 0; border-bottom: 1px solid var(--pet-line); margin: 32px 0; padding: 0 0 28px; min-width: 0; }
+.LicenseQuestion legend { font-weight: 600; font-size: 14px; color: var(--pet-muted); padding: 0; margin-bottom: 12px; }
+.LicenseOption { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 10px 16px; box-sizing: border-box; margin: 8px 0; border: 1px solid var(--pet-line); border-radius: 8px; cursor: pointer; }
+.LicenseOption:has(input:checked) { background: #f0f6e3; border-color: #9dbf4e; }
+.LicenseQuestion textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin-top: 10px; padding: 14px; border: 1px solid #cbd3c2; border-radius: 8px; resize: vertical; }
+.LicenseAnswerStatus { display: inline-block; margin-bottom: 12px; color: #516d22; font-size: 12px; }
+.License progress { display: block; width: 100%; height: 10px; accent-color: #92b831; margin-top: 12px; }
+.LicenseDialog { max-width: 480px; width: calc(100% - 80px); border: 0; border-radius: 12px; padding: 28px; }
+.LicenseDialog::backdrop { background: rgba(0, 0, 0, .4); }
 .LicenseDialog .SectionTitle { margin-top: 0; }
-.LicenseTableScroll { overflow-x: auto; margin: 2ex 0; }
-.License caption { text-align: left; padding: 0 0 1ex; color: #555; }
-.License table { width: 100%; }
-.License td, .License th { padding: 1ex; overflow-wrap: anywhere; }
+#Catalog #exam-submit-cancel { background: #edf0e8; color: var(--pet-ink); }
+.LicenseTableScroll { overflow-x: auto; margin: 20px 0; }
+.License caption { text-align: left; padding: 0 0 12px; color: var(--pet-muted); font-size: 13px; }
+.License table { width: 100%; border-collapse: collapse; }
+.License td, .License th { padding: 14px 16px; background: transparent; border-bottom: 1px solid var(--pet-line); overflow-wrap: anywhere; }
+.License th { font-size: 13px; font-weight: 650; color: #545e4b; background: #f7f8f4; }
 .LicenseReview td { white-space: pre-wrap; }
-.LicenseReview td:first-child { width: 18%; min-width: 8ex; font-weight: bold; }
-.LicenseResult { text-align: center; border-top: 4px solid #005e21; }
-.LicenseResult .SectionTitle { margin-top: 0; }
-.LicenseScore { font-size: 1.8em; font-weight: bold; }
+.LicenseReview td:first-child { width: 18%; min-width: 90px; color: var(--pet-muted); }
+.LicenseResult { text-align: center; padding: 32px 24px; border-bottom: 1px solid var(--pet-line); background: var(--pet-soft); border-radius: 8px; }
+.LicenseResult .SectionTitle { margin: 0 0 12px; }
+.License .LicenseScore { font-size: 42px; font-weight: 750; letter-spacing: -1px; margin: 12px 0; }
+
+@media (max-width: 900px) {
+  #Header { grid-template-columns: 1fr auto; padding: 12px 20px 0; }
+  #Logo { grid-column: 1; }
+  #Menu { grid-column: 2; justify-content: flex-end; padding: 0; }
+  #Search { grid-column: 1 / -1; padding: 8px 0; min-height: 0; }
+  #SearchContent, #SearchContent form { width: 100%; }
+  #Search input[type="text"] { flex: 1; width: 100%; }
+  #QuickLinks { margin: 10px -20px 0; gap: 24px; }
+  .BrandName { font-size: 24px; }
+  .BrandBird { width: 46px; }
+  #Catalog.License { padding: 28px 20px; }
+  .License h2 { font-size: 30px; }
+  .LicenseKnowledge { gap: 20px; }
+  .LicensePetPortrait { flex-basis: 150px; }
+}
+
+@media (max-width: 560px) {
+  #Header { grid-template-columns: 1fr; }
+  #Logo, #Menu { grid-column: 1; justify-content: flex-start; }
+  #Menu { min-height: 36px; }
+  #QuickLinks { justify-content: flex-start; overflow-x: auto; gap: 24px; white-space: nowrap; }
+  .License h2 { font-size: 28px; }
+  .License .LicenseLead { font-size: 16px; }
+  .LicenseKnowledge { flex-direction: column; }
+  .LicensePetPortrait { width: 100%; flex-basis: auto; min-height: 130px; padding: 16px 0; }
+  .LicensePetPortrait img { width: 100px; height: 100px; }
+  .LicenseStudyNav { flex-wrap: nowrap; overflow-x: auto; }
+  .LicenseStudyNav a { flex: 0 0 auto; }
+  .LicenseSteps { gap: 16px; font-size: 13px; }
+  .License .LicenseScore { font-size: 36px; }
+  #Footer { padding: 0 20px; }
+  #Banner { display: none; }
+}

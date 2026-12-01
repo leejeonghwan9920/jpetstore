@@ -21,7 +21,7 @@
 <div id="BackLink"><a href="${pageContext.request.contextPath}/license/study?productId=${exam.productId}">학습 및 응시 이력 보기</a></div>
 <div class="ClearFloat"></div>
 <div id="Catalog" class="License">
-    <h2><c:out value="${product.name}" /> 시험 결과</h2>
+    <header class="LicenseHeading"><p class="LicenseEyebrow">PET LICENSE</p><h2><c:out value="${product.name}" /> 시험 결과</h2></header>
     <ol class="LicenseSteps" aria-label="학습 및 시험 순서"><li>1. 사전학습</li><li>2. 시험 응시</li><li aria-current="step">3. 결과 확인</li></ol>
     <c:choose>
         <c:when test="${exam.status != 'DONE'}">
@@ -42,7 +42,7 @@
             <h3 class="SectionTitle">분야별 결과</h3>
             <div class="LicenseTableScroll"><table>
                 <tr><th scope="col">분야</th><th scope="col">점수</th><th scope="col">학습 안내</th></tr>
-                <c:forEach var="area" items="${scores}"><tr><td><c:out value="${area.key.label}" /></td><td>${area.value} / ${maxima[area.key]}점</td><td><c:choose><c:when test="${weakAreas[area.key]}"><strong>취약 분야</strong> · </c:when><c:otherwise>학습 내용 복습 · </c:otherwise></c:choose><a href="${pageContext.request.contextPath}/license/study?productId=${exam.productId}#study-${area.key}">다시 학습하기</a></td></tr></c:forEach>
+                <c:forEach var="area" items="${scores}"><tr><td><c:out value="${area.key.label}" /></td><td>${area.value} / ${maxima[area.key]}점</td><td><c:choose><c:when test="${weakAreas[area.key]}"><strong>복습이 필요해요</strong> · </c:when><c:otherwise>학습 내용 복습 · </c:otherwise></c:choose><a href="${pageContext.request.contextPath}/license/study?productId=${exam.productId}#study-${area.key}">다시 학습하기</a></td></tr></c:forEach>
             </table></div>
             <h3 class="SectionTitle">문항별 답변과 해설</h3>
             <c:forEach var="question" items="${questions}">
