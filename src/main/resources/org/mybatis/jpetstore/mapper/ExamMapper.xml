@@ -33,6 +33,14 @@
     WHERE exam_id = #{examId}
   </select>
 
+  <select id="lockUser" resultType="string">
+    SELECT userid FROM ACCOUNT WHERE userid = #{userId} FOR UPDATE
+  </select>
+
+  <select id="getExamForUpdate" resultType="Exam" flushCache="true" useCache="false">
+    SELECT <include refid="columns" /> FROM pet_exam WHERE exam_id = #{examId} FOR UPDATE
+  </select>
+
   <select id="getExamListByUser" resultType="Exam">
     SELECT <include refid="columns" />
     FROM pet_exam
