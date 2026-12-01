@@ -91,11 +91,19 @@ public class StudyService {
       policy = new ExamPolicy();
       policy.setProductId(productId);
       policy.setRiskLevel(RiskLevel.NORMAL);
-      policy.setPassScore(80);
     }
-    if (policy.getRiskLevel() == null || policy.getPassScore() < 1 || policy.getPassScore() > 100) {
+    if (policy.getRiskLevel() == null) {
       throw new IllegalStateException("시험 정책을 확인해 주세요.");
     }
-    return policy;
+    ExamPolicy effective = new ExamPolicy();
+    effective.setProductId(policy.getProductId());
+    effective.setRiskLevel(policy.getRiskLevel());
+    effective.setAreaWeights(policy.getAreaWeights());
+    effective.setPassScore(switch (policy.getRiskLevel()) {
+      case NORMAL -> 80;
+      case CAUTION -> 85;
+      case HIGH_RISK -> 90;
+    });
+    return effective;
   }
 }

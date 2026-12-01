@@ -58,17 +58,26 @@ public class ExamQuestionService {
       if (essayRequired) {
         available.sort((a, b) -> Boolean.compare(b.getType() == QuestionType.ESSAY, a.getType() == QuestionType.ESSAY));
       }
-      if (available.isEmpty() || essayRequired && available.get(0).getType() != QuestionType.ESSAY) {
+      int requiredCount = area == KnowledgeArea.RESPONSIBILITY ? switch (policy.getRiskLevel()) {
+        case NORMAL -> 2;
+        case CAUTION -> 3;
+        case HIGH_RISK -> 4;
+      } : 1;
+      if (available.size() < requiredCount || essayRequired && available.get(0).getType() != QuestionType.ESSAY) {
         throw new IllegalStateException(area.getLabel() + " 분야의 발행 문제가 부족합니다.");
       }
-      int count = Math.min(2, Math.min(available.size(), weights.get(area)));
+      int count = area == KnowledgeArea.RESPONSIBILITY ? requiredCount : Math.min(2, available.size());
+      if (weights.get(area) < count) {
+        throw new IllegalStateException(area.getLabel() + " 분야의 배점은 문항 수 이상이어야 합니다.");
+      }
       List<Question> selected = available.subList(0, count);
       long originalTotal = selected.stream().mapToLong(Question::getPoints).sum();
       int allocated = 0;
       for (int i = 0; i < selected.size(); i++) {
         Question original = selected.get(i);
         int points = i == selected.size() - 1 ? weights.get(area) - allocated
-            : Math.max(1, (int) (weights.get(area) * (long) original.getPoints() / originalTotal));
+            : Math.max(1, Math.min(weights.get(area) - allocated - (selected.size() - i - 1),
+                (int) (weights.get(area) * (long) original.getPoints() / originalTotal)));
         ExamQuestion snapshot = snapshot(original);
         snapshot.setSeq(result.size() + 1);
         snapshot.setPoints(points);
@@ -85,7 +94,10 @@ public class ExamQuestionService {
       result.put(area, policy.getRiskLevel() == RiskLevel.NORMAL ? 25 : 20);
     }
     if (policy.getRiskLevel() == RiskLevel.CAUTION) {
-      result.put(KnowledgeArea.ENVIRONMENT, 40);
+      result.put(KnowledgeArea.ENVIRONMENT, 24);
+      result.put(KnowledgeArea.DAILY_CARE, 23);
+      result.put(KnowledgeArea.LONG_ABSENCE, 23);
+      result.put(KnowledgeArea.RESPONSIBILITY, 30);
     } else if (policy.getRiskLevel() == RiskLevel.HIGH_RISK) {
       result.put(KnowledgeArea.RESPONSIBILITY, 40);
     }
