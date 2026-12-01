@@ -337,6 +337,19 @@ body>#Banner {
   white-space: nowrap;
 }
 
+/* space between a form table and its submit button */
+.FormActions {
+  margin-top: 2ex;
+}
+
+/* a label and buttons on one line, vertically centered (ex. "FI-FW-02 문제 추가 [직접 작성] [AI 초안 생성]") */
+.ActionRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1ex;
+}
+
 /* keep the header menu (Sign Out | My Account | Admin | ?) on one line */
 #MenuContent {
   white-space: nowrap;

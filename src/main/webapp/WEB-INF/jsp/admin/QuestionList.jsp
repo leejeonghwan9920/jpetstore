@@ -88,7 +88,9 @@
     </form>
 
     <c:if test="${not empty param.productId}">
-        <p><a class="Button" href="${pageContext.request.contextPath}/admin/questions/new?productId=${fn:escapeXml(param.productId)}">${fn:escapeXml(param.productId)} 문제 직접 작성</a></p>
+        <p class="ActionRow"><b>${fn:escapeXml(param.productId)} 문제 추가</b>
+            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/new?productId=${fn:escapeXml(param.productId)}">직접 작성</a>
+            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/generate?productId=${fn:escapeXml(param.productId)}">AI 초안 생성</a></p>
     </c:if>
 
     <table style="margin-top: 2ex;">

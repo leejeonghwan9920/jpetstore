@@ -121,7 +121,7 @@
                         <td><textarea name="explanation" rows="2" cols="70"><c:out value="${questionForm.explanation}" /></textarea></td>
                     </tr>
                 </table>
-                <input type="submit" value="${question == null ? '검수 대기로 등록' : '수정 저장'}" />
+                <div class="FormActions"><input type="submit" value="${question == null ? '검수 대기로 등록' : '수정 저장'}" /></div>
             </form>
         </c:when>
         <c:otherwise>
