@@ -48,6 +48,14 @@ class QuestionValidatorTest {
   }
 
   @Test
+  void multipleChoiceOptionsMustBeDifferent() {
+    Question question = multipleChoice();
+    question.setOptions(new ArrayList<>(List.of("a", "b", "a", "d")));
+
+    assertThat(validator.validate(question, knowledge(), List.of())).containsExactly("객관식 선택지 4개는 서로 달라야 합니다.");
+  }
+
+  @Test
   void knowledgeMustBeVerifiedKnowledgeOfTheProduct() {
     Knowledge other = knowledge();
     other.setProductId("FI-SW-01");

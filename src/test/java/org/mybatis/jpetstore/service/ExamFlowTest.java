@@ -207,7 +207,8 @@ class ExamFlowTest {
   @Test
   void policyChangesDoNotChangeExistingPassScore() {
     Exam exam = start();
-    jdbc.update("UPDATE pet_exam_policy SET risk_level='CAUTION', area_weights=NULL WHERE productid='FI-FW-02'");
+    jdbc.update(
+        "UPDATE pet_exam_policy SET risk_level='CAUTION', pass_score=85, area_weights=NULL WHERE productid='FI-FW-02'");
     assertThat(examService.getOwnedExam("j2ee", exam.getExamId()).getPassScore()).isEqualTo(80);
     addResponsibilityQuestions();
     studyService.completeStudy("ACID", "FI-FW-02");
@@ -219,7 +220,14 @@ class ExamFlowTest {
     assertThat(examService.getQuestions("ACID", caution.getExamId()))
         .filteredOn(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).hasSize(3);
     assertThat(jdbc.queryForObject("SELECT pass_score FROM pet_exam_policy WHERE productid='FI-FW-02'", Integer.class))
-        .isEqualTo(80);
+        .isEqualTo(85);
+  }
+
+  @Test
+  void passScoreComesFromPolicySetting() {
+    jdbc.update("UPDATE pet_exam_policy SET pass_score=70 WHERE productid='FI-FW-02'");
+    assertThat(studyService.getPolicy("FI-FW-02").getPassScore()).isEqualTo(70);
+    assertThat(start().getPassScore()).isEqualTo(70);
   }
 
   @Test
@@ -227,7 +235,8 @@ class ExamFlowTest {
     addResponsibilityQuestions();
     jdbc.update("UPDATE pet_question SET type='OX', answer='X', key_concepts=NULL WHERE question_id=9001");
     studyService.completeStudy("j2ee", "FI-FW-02");
-    jdbc.update("UPDATE pet_exam_policy SET risk_level='HIGH_RISK', area_weights=NULL WHERE productid='FI-FW-02'");
+    jdbc.update(
+        "UPDATE pet_exam_policy SET risk_level='HIGH_RISK', pass_score=90, area_weights=NULL WHERE productid='FI-FW-02'");
     assertThatThrownBy(() -> examService.start("j2ee", "FI-FW-02")).isInstanceOf(IllegalStateException.class);
     assertThat(examService.getHistory("j2ee", "FI-FW-02")).isEmpty();
   }
@@ -235,7 +244,8 @@ class ExamFlowTest {
   @Test
   void highRiskExamRequiresAnEssayAndFortyResponsibilityPoints() {
     addResponsibilityQuestions();
-    jdbc.update("UPDATE pet_exam_policy SET risk_level='HIGH_RISK', area_weights=NULL WHERE productid='FI-FW-02'");
+    jdbc.update(
+        "UPDATE pet_exam_policy SET risk_level='HIGH_RISK', pass_score=90, area_weights=NULL WHERE productid='FI-FW-02'");
     Exam exam = start();
     List<ExamQuestion> questions = examService.getQuestions("j2ee", exam.getExamId());
     assertThat(exam.getPassScore()).isEqualTo(90);
@@ -269,7 +279,7 @@ class ExamFlowTest {
 
   @Test
   void cautionRequiresThreePublishedResponsibilityQuestions() {
-    jdbc.update("UPDATE pet_exam_policy SET risk_level='CAUTION' WHERE productid='FI-FW-02'");
+    jdbc.update("UPDATE pet_exam_policy SET risk_level='CAUTION', pass_score=85 WHERE productid='FI-FW-02'");
     assertThat(studyService.getPolicy("FI-FW-02").getPassScore()).isEqualTo(85);
     assertThatThrownBy(this::start).isInstanceOf(IllegalStateException.class).hasMessageContaining("책임구매");
     assertThat(examService.getHistory("j2ee", "FI-FW-02")).isEmpty();
@@ -279,7 +289,8 @@ class ExamFlowTest {
   void highRiskRequiresFourPublishedResponsibilityQuestionsEvenWithEssay() {
     addResponsibilityQuestions();
     jdbc.update("UPDATE pet_question SET status='DRAFT' WHERE question_id=9002");
-    jdbc.update("UPDATE pet_exam_policy SET risk_level='HIGH_RISK', area_weights=NULL WHERE productid='FI-FW-02'");
+    jdbc.update(
+        "UPDATE pet_exam_policy SET risk_level='HIGH_RISK', pass_score=90, area_weights=NULL WHERE productid='FI-FW-02'");
     assertThatThrownBy(this::start).isInstanceOf(IllegalStateException.class).hasMessageContaining("책임구매");
     assertThat(examService.getHistory("j2ee", "FI-FW-02")).isEmpty();
   }

@@ -26,18 +26,24 @@ import org.springframework.stereotype.Component;
 /**
  * AI client for development and tests. Returns fixed results without calling the API.
  * <p>
- * Questions are made from the knowledge text. Essays are graded by checking whether each key concept appears in the
- * answer (spaces ignored).
+ * Questions are made from the knowledge text (a different sentence and wording for each question). Essays are graded by
+ * checking whether each key concept appears in the answer (spaces ignored).
  */
 @Component
 public class MockAiClient implements AiClient {
+
+  private static final List<String> CHOICE_TEMPLATES = List.of("'%s'에 대한 설명으로 옳은 것은?", "다음 중 %s 관련 내용으로 알맞은 것을 고르시오.",
+      "%s에 대해 보호자가 알아야 할 사실은 무엇인가?");
+  private static final List<String> ESSAY_TEMPLATES = List.of("'%s'에 대해 설명하시오.", "%s 관련하여 보호자가 해야 할 일을 서술하시오.",
+      "%s의 핵심 내용을 근거와 함께 적으시오.");
 
   @Override
   public List<Question> generateQuestions(QuestionGenerationRequest request) {
     Knowledge knowledge = request.getKnowledge();
     List<String> concepts = knowledge.getKeyConcepts() == null ? List.of() : knowledge.getKeyConcepts();
+    List<String> sentences = sentences(knowledge.getContent());
     List<Question> questions = new ArrayList<>();
-    for (int i = 1; i <= request.getCount(); i++) {
+    for (int i = 0; i < request.getCount(); i++) {
       Question question = new Question();
       question.setProductId(knowledge.getProductId());
       question.setKnowledgeId(knowledge.getKnowledgeId());
@@ -46,21 +52,23 @@ public class MockAiClient implements AiClient {
       question.setDifficulty(request.getDifficulty());
       question.setPoints(request.getPoints());
       question.setExplanation(knowledge.getContent());
-      String prefix = "[Mock " + i + "] ";
+      String sentence = sentences.get(i % sentences.size());
+      String prefix = "[Mock " + (i + 1) + "] ";
       QuestionType type = request.getType();
       if (type == QuestionType.MULTIPLE_CHOICE) {
-        question.setQuestion(prefix + "'" + knowledge.getTitle() + "'에 대한 설명으로 옳은 것은?");
-        question.setOptions(List.of(firstSentence(knowledge.getContent()), "특별히 관리하지 않아도 된다.", "어떤 환경에서도 기를 수 있다.",
-            "입양 전에 알아볼 내용이 없다."));
+        question.setQuestion(
+            prefix + String.format(CHOICE_TEMPLATES.get(i % CHOICE_TEMPLATES.size()), knowledge.getTitle()));
+        question.setOptions(List.of(sentence, "특별히 관리하지 않아도 된다.", "어떤 환경에서도 기를 수 있다.", "입양 전에 알아볼 내용이 없다."));
         question.setAnswer(List.of("1"));
       } else if (type == QuestionType.OX) {
-        question.setQuestion(prefix + firstSentence(knowledge.getContent()));
+        question.setQuestion(prefix + sentence);
         question.setAnswer(List.of("O"));
       } else if (type == QuestionType.SHORT_ANSWER) {
-        question.setQuestion(prefix + "'" + knowledge.getTitle() + "'의 핵심 개념 하나를 쓰시오.");
+        question.setQuestion(prefix + "'" + knowledge.getTitle() + "'에서 " + (i + 1) + "번째로 중요한 개념을 쓰시오.");
         question.setAnswer(concepts.isEmpty() ? List.of("mock") : new ArrayList<>(concepts));
       } else {
-        question.setQuestion(prefix + "'" + knowledge.getTitle() + "'에 대해 설명하시오.");
+        question
+            .setQuestion(prefix + String.format(ESSAY_TEMPLATES.get(i % ESSAY_TEMPLATES.size()), knowledge.getTitle()));
         question.setAnswer(List.of(knowledge.getContent()));
         question.setKeyConcepts(new ArrayList<>(concepts));
       }
@@ -92,12 +100,17 @@ public class MockAiClient implements AiClient {
     return result;
   }
 
-  private static String firstSentence(String text) {
-    if (text == null) {
-      return "";
+  private static List<String> sentences(String text) {
+    if (text == null || text.isBlank()) {
+      return List.of("");
     }
-    int end = text.indexOf(". ");
-    return end < 0 ? text : text.substring(0, end + 1);
+    List<String> result = new ArrayList<>();
+    for (String sentence : text.trim().split("(?<=\\.)\\s+")) {
+      if (!sentence.isBlank()) {
+        result.add(sentence.trim());
+      }
+    }
+    return result.isEmpty() ? List.of(text.trim()) : result;
   }
 
 }

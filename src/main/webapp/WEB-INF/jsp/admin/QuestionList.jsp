@@ -23,7 +23,7 @@
     <h2>문제 은행</h2>
 
     <h3>상품별 발행 현황</h3>
-    <p>모든 분야에 발행 문제가 있고 발행 문제 배점 합계가 100점 이상이면 출제 가능으로 표시합니다.</p>
+    <p>실제 시험 출제 규칙(지식 4분야, 분야별 문항 수, 위험도별 책임구매 문항)으로 확인합니다.</p>
     <table>
         <tr>
             <th>상품</th>
@@ -46,7 +46,7 @@
                 <td>
                     <c:choose>
                         <c:when test="${coverage.ready}">출제 가능</c:when>
-                        <c:otherwise><b>문제 부족</b></c:otherwise>
+                        <c:otherwise><b>출제 불가</b><br /><c:out value="${coverage.preparationIssue}" /></c:otherwise>
                     </c:choose>
                 </td>
             </tr>
@@ -88,7 +88,9 @@
     </form>
 
     <c:if test="${not empty param.productId}">
-        <p><a class="Button" href="${pageContext.request.contextPath}/admin/questions/new?productId=${fn:escapeXml(param.productId)}">${fn:escapeXml(param.productId)} 문제 직접 작성</a></p>
+        <p class="ActionRow"><b>${fn:escapeXml(param.productId)} 문제 추가</b>
+            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/new?productId=${fn:escapeXml(param.productId)}">직접 작성</a>
+            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/generate?productId=${fn:escapeXml(param.productId)}">AI 초안 생성</a></p>
     </c:if>
 
     <table style="margin-top: 2ex;">

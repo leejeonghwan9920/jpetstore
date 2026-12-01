@@ -21,7 +21,7 @@
 - HSQLDB 내장 DB (단위 테스트)
 - Maven Wrapper, Tomcat 9 (Cargo)
 - JUnit 5, Mockito, AssertJ, Selenide (ScreenTransitionIT)
-- 외부 생성형 AI API (문제 초안 생성, 서술형 채점)
+- 외부 생성형 AI API (AI 초안 생성, 서술형 채점)
 
 배포: `develop`에 반영되면 `.github/workflows/deploy.yaml`이 EC2 서버(AWS, 서울)를 최신 `develop`으로 다시 빌드·재시작합니다. 서버 접속 정보는 저장소 Secrets(`EC2_HOST`, `EC2_SSH_KEY`)로만 관리합니다.
 
@@ -37,7 +37,7 @@
   - Domain: `domain`.
   - View: `WEB-INF/jsp`. DB나 AI를 직접 호출하지 않습니다.
 - 새 JSP는 `../common/IncludeTop.jsp`와 `../common/IncludeBottom.jsp`를 포함하고 기존 화면 스타일을 따릅니다.
-- 화면 간격은 `jpetstore.css`의 공통 클래스를 사용합니다. 구역 제목(`h3`)은 `SectionTitle`, 페이지 맨 아래는 `<div class="PageEnd"></div>`, 오른쪽 `BackLink` 다음에는 `<div class="ClearFloat"></div>`를 둡니다.
+- 화면 간격은 `jpetstore.css`의 공통 클래스를 사용합니다. 구역 제목(`h3`)은 `SectionTitle`, 페이지 맨 아래는 `<div class="PageEnd"></div>`, 오른쪽 `BackLink` 다음에는 `<div class="ClearFloat"></div>`를 둡니다. 폼 표 아래 제출 버튼은 `<div class="FormActions">`로 감쌉니다.
 - `jpetstore.css`를 수정하면 `IncludeTop.jsp`의 CSS 주소 뒤 `?v=날짜`를 새 날짜로 바꿉니다. 바꾸지 않으면 브라우저가 예전 CSS를 계속 사용합니다.
 - 로그인 회원은 기존 Controller처럼 세션의 `accountBean`에서 가져옵니다.
 - 외부 AI API는 Service에서 `AiClient` 인터페이스로만 호출하고, HTTP 호출은 Spring `RestTemplate`을 사용합니다. 테스트에서는 Mock으로 바꿀 수 있어야 합니다.

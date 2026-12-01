@@ -337,6 +337,19 @@ body>#Banner {
   white-space: nowrap;
 }
 
+/* space between a form table and its submit button */
+.FormActions {
+  margin-top: 2ex;
+}
+
+/* a label and buttons on one line, vertically centered (ex. "FI-FW-02 문제 추가 [직접 작성] [AI 초안 생성]") */
+.ActionRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1ex;
+}
+
 /* keep the header menu (Sign Out | My Account | Admin | ?) on one line */
 #MenuContent {
   white-space: nowrap;
@@ -393,6 +406,7 @@ body>#Banner {
 .LicenseDialog::backdrop { background: rgba(0, 0, 0, .45); }
 .LicenseDialog .SectionTitle { margin-top: 0; }
 .LicenseTableScroll { overflow-x: auto; margin: 2ex 0; }
+.License caption { text-align: left; padding: 0 0 1ex; color: #555; }
 .License table { width: 100%; }
 .License td, .License th { padding: 1ex; overflow-wrap: anywhere; }
 .LicenseReview td { white-space: pre-wrap; }

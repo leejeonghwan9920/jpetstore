@@ -45,12 +45,14 @@ public class QuestionReviewService {
   private final QuestionMapper questionMapper;
   private final KnowledgeMapper knowledgeMapper;
   private final QuestionValidator questionValidator;
+  private final ExamService examService;
 
   public QuestionReviewService(QuestionMapper questionMapper, KnowledgeMapper knowledgeMapper,
-      QuestionValidator questionValidator) {
+      QuestionValidator questionValidator, ExamService examService) {
     this.questionMapper = questionMapper;
     this.knowledgeMapper = knowledgeMapper;
     this.questionValidator = questionValidator;
+    this.examService = examService;
   }
 
   public List<Question> searchQuestions(String productId, KnowledgeArea area, QuestionType type,
@@ -87,6 +89,9 @@ public class QuestionReviewService {
     for (QuestionSummary summary : questionMapper.getPublishedSummaryList()) {
       coverages.computeIfAbsent(summary.getProductId(), id -> new QuestionCoverage(id, summary.getProductName()))
           .add(summary.getArea(), summary.getQuestionCount(), summary.getTotalPoints());
+    }
+    for (QuestionCoverage coverage : coverages.values()) {
+      coverage.setPreparationIssue(examService.getPreparationIssue(coverage.getProductId()));
     }
     return new ArrayList<>(coverages.values());
   }

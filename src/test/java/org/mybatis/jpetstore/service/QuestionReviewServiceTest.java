@@ -49,6 +49,8 @@ class QuestionReviewServiceTest {
   private KnowledgeMapper knowledgeMapper;
   @Mock
   private QuestionValidator questionValidator;
+  @Mock
+  private ExamService examService;
   @InjectMocks
   private QuestionReviewService service;
 
@@ -146,12 +148,16 @@ class QuestionReviewServiceTest {
             summary("FI-FW-02", KnowledgeArea.DAILY_CARE, 25), summary("FI-FW-02", KnowledgeArea.LONG_ABSENCE, 25),
             summary("FI-FW-02", KnowledgeArea.RESPONSIBILITY, 25), summary("FI-SW-01", null, 0)));
 
+    when(examService.getPreparationIssue("FI-FW-02")).thenReturn("");
+    when(examService.getPreparationIssue("FI-SW-01")).thenReturn("생활환경 분야의 발행 문제가 부족합니다.");
+
     List<QuestionCoverage> list = service.getCoverageList();
 
     assertThat(list).extracting(QuestionCoverage::getProductId).containsExactly("FI-FW-02", "FI-SW-01");
     assertThat(list.get(0).getTotalPoints()).isEqualTo(100);
     assertThat(list.get(0).isReady()).isTrue();
     assertThat(list.get(1).isReady()).isFalse();
+    assertThat(list.get(1).getPreparationIssue()).isEqualTo("생활환경 분야의 발행 문제가 부족합니다.");
   }
 
   private static QuestionSummary summary(String productId, KnowledgeArea area, int points) {

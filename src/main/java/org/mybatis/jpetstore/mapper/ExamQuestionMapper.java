@@ -17,7 +17,9 @@ package org.mybatis.jpetstore.mapper;
 
 import java.util.List;
 
+import org.apache.ibatis.annotations.Param;
 import org.mybatis.jpetstore.domain.ExamQuestion;
+import org.mybatis.jpetstore.domain.QuestionUsage;
 
 /**
  * Mapper for pet_exam_question (question snapshot of an exam).
@@ -30,5 +32,8 @@ public interface ExamQuestionMapper {
   List<ExamQuestion> getExamQuestionListByExam(long examId);
 
   void insertExamQuestion(ExamQuestion examQuestion);
+
+  /** Bank questions given to a member for a product, with the latest time each was given. */
+  List<QuestionUsage> getQuestionUsageList(@Param("userId") String userId, @Param("productId") String productId);
 
 }

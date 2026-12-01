@@ -99,11 +99,14 @@ public class StudyService {
     effective.setProductId(policy.getProductId());
     effective.setRiskLevel(policy.getRiskLevel());
     effective.setAreaWeights(policy.getAreaWeights());
-    effective.setPassScore(switch (policy.getRiskLevel()) {
+    int defaultPassScore = switch (policy.getRiskLevel()) {
       case NORMAL -> 80;
       case CAUTION -> 85;
       case HIGH_RISK -> 90;
-    });
+    };
+    // FR-07: the pass score is a setting (pet_exam_policy.pass_score); the risk level default is used only when unset
+    effective.setPassScore(
+        policy.getPassScore() >= 1 && policy.getPassScore() <= 100 ? policy.getPassScore() : defaultPassScore);
     return effective;
   }
 }

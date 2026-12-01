@@ -17,6 +17,7 @@ package org.mybatis.jpetstore.service.ai;
 
 import java.util.List;
 
+import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.Difficulty;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Knowledge;
@@ -24,11 +25,13 @@ import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.domain.QuestionType;
 
 /**
- * Request to generate question drafts. Only the knowledge and existing JPetStore data are sent to the AI.
+ * Request to generate question drafts. Only the knowledge and existing JPetStore data (PRODUCT, CATEGORY, ITEM) are
+ * sent to the AI.
  */
 public class QuestionGenerationRequest {
 
   private Product product;
+  private Category category;
   private List<Item> items;
   private Knowledge knowledge;
   private QuestionType type;
@@ -42,6 +45,14 @@ public class QuestionGenerationRequest {
 
   public void setProduct(Product product) {
     this.product = product;
+  }
+
+  public Category getCategory() {
+    return category;
+  }
+
+  public void setCategory(Category category) {
+    this.category = category;
   }
 
   public List<Item> getItems() {

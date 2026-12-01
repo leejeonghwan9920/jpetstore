@@ -21,7 +21,7 @@ import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
-import org.mybatis.jpetstore.service.StudyService;
+import org.mybatis.jpetstore.service.ExamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -44,7 +44,7 @@ public class CatalogController {
   private CatalogService catalogService;
 
   @Autowired
-  private StudyService studyService;
+  private ExamService examService;
 
   /**
    * View main.
@@ -94,7 +94,7 @@ public class CatalogController {
       Product product = catalogService.getProduct(productId);
       model.addAttribute("itemList", itemList);
       model.addAttribute("product", product);
-      model.addAttribute("licenseAvailable", studyService.isExamProduct(productId));
+      model.addAttribute("licenseAvailable", isExamReady(productId));
     }
     return "catalog/Product";
   }
@@ -115,7 +115,7 @@ public class CatalogController {
     Product product = item.getProduct();
     model.addAttribute("item", item);
     model.addAttribute("product", product);
-    model.addAttribute("licenseAvailable", studyService.isExamProduct(product.getProductId()));
+    model.addAttribute("licenseAvailable", isExamReady(product.getProductId()));
     return "catalog/Item";
   }
 
@@ -145,6 +145,14 @@ public class CatalogController {
     List<Product> productList = catalogService.searchProductList(keyword.toLowerCase());
     model.addAttribute("productList", productList);
     return "catalog/SearchProducts";
+  }
+
+  /**
+   * FR-01: an exam can start only when the knowledge and the published questions meet the exam rules.
+   */
+  private boolean isExamReady(String productId) {
+    String issue = examService.getPreparationIssue(productId);
+    return issue != null && issue.isEmpty();
   }
 
 }

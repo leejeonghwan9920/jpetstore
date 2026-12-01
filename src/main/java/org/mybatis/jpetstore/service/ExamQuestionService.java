@@ -17,6 +17,8 @@ package org.mybatis.jpetstore.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -45,7 +47,33 @@ public class ExamQuestionService {
     this.questionMapper = questionMapper;
   }
 
+  /**
+   * Composes an exam without member history (preparation checks).
+   *
+   * @param policy
+   *          the effective policy
+   * @param knowledge
+   *          verified knowledge of the product
+   *
+   * @return question snapshots (not saved)
+   */
   public List<ExamQuestion> compose(ExamPolicy policy, List<Knowledge> knowledge) {
+    return compose(policy, knowledge, Map.of());
+  }
+
+  /**
+   * Composes an exam. Questions the member has not seen come first, then the ones given longest ago (FR-05).
+   *
+   * @param policy
+   *          the effective policy
+   * @param knowledge
+   *          verified knowledge of the product
+   * @param lastUsed
+   *          bank question id to the latest time it was given to the member
+   *
+   * @return question snapshots (not saved)
+   */
+  public List<ExamQuestion> compose(ExamPolicy policy, List<Knowledge> knowledge, Map<Long, Date> lastUsed) {
     Map<Long, Knowledge> sources = knowledge.stream().collect(Collectors.toMap(Knowledge::getKnowledgeId, k -> k));
     List<Question> bank = questionMapper.getPublishedQuestionListByProduct(policy.getProductId());
     Map<KnowledgeArea, Integer> weights = weights(policy);
@@ -54,6 +82,9 @@ public class ExamQuestionService {
       List<Question> available = bank.stream().filter(q -> q.getArea() == area && valid(q, policy, sources))
           .collect(Collectors.toCollection(ArrayList::new));
       Collections.shuffle(available);
+      // FR-05: questions the member has not seen come first, then the ones given longest ago
+      available.sort(Comparator.comparingLong(
+          q -> lastUsed.containsKey(q.getQuestionId()) ? lastUsed.get(q.getQuestionId()).getTime() : Long.MIN_VALUE));
       boolean essayRequired = policy.getRiskLevel() == RiskLevel.HIGH_RISK && area == KnowledgeArea.RESPONSIBILITY;
       if (essayRequired) {
         available.sort((a, b) -> Boolean.compare(b.getType() == QuestionType.ESSAY, a.getType() == QuestionType.ESSAY));
