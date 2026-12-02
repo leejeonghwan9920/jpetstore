@@ -75,6 +75,7 @@
 .LicenseSummary dt { color: var(--pet-muted); }
 .LicenseSummary dd { margin: 0; font-weight: 650; }
 .LicenseNotice { margin: 20px 0; padding: 16px 20px; background: var(--pet-soft); border-left: 3px solid var(--pet-green); border-radius: 0 6px 6px 0; }
+.LicensePreparationIssues { white-space: pre-line; }
 .LicenseNotice .SectionTitle { margin-top: 0; }
 .LicenseNav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
 .LicenseNav a { border: 0; display: inline-block; padding: 6px 12px; border-radius: 6px; background: var(--pet-soft); color: #4d5941; font-size: 14px; }

@@ -17,7 +17,7 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-1" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-2" />
 
 <div id="Catalog" class="License LicenseStudy">
     <nav class="LicenseBreadcrumb" aria-label="현재 위치"><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><c:out value="${product.name}" /></nav>
@@ -26,7 +26,7 @@
         <p class="LicenseLead">함께 살기 전에 알아두면 좋은 것들</p>
         <p class="LicenseMeta"><c:out value="${policy.riskLevel.label}" /> <span>·</span> 합격 기준 ${policy.passScore}점 <span>·</span> <c:choose><c:when test="${not studyReady}">자료 준비 중</c:when><c:when test="${not empty studyLog}">학습 완료</c:when><c:otherwise>학습 전</c:otherwise></c:choose></p>
     </header>
-    <c:if test="${not empty preparationIssue}"><div class="LicenseNotice" role="status"><strong>아직 준비 중이에요</strong><p><c:out value="${preparationIssue}" /></p></div></c:if>
+    <c:if test="${not empty preparationIssue}"><div class="LicenseNotice" role="status"><strong>아직 준비 중이에요</strong><p class="LicensePreparationIssues"><c:out value="${preparationIssue}" /></p></div></c:if>
     <c:if test="${policy.riskLevel == 'HIGH_RISK'}"><div class="LicenseNotice"><strong>입양 전에 꼭 확인해 주세요</strong><p>가정 사육의 어려움과 필요한 전문 시설을 먼저 확인해 주세요. 책임구매 서술형 문제가 포함됩니다.</p></div></c:if>
     <nav class="LicenseNav LicenseStudyNav" aria-label="학습 분야">
         <c:forEach var="area" items="${knowledgeByArea}"><a href="#study-${area.key}"><c:out value="${area.key.label}" /><c:if test="${empty area.value}"><span class="LicenseNavNote">준비 중</span></c:if></a></c:forEach>

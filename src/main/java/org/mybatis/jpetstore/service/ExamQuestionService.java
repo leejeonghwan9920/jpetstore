@@ -78,6 +78,7 @@ public class ExamQuestionService {
     List<Question> bank = questionMapper.getPublishedQuestionListByProduct(policy.getProductId());
     Map<KnowledgeArea, Integer> weights = weights(policy);
     List<ExamQuestion> result = new ArrayList<>();
+    List<String> preparationIssues = new ArrayList<>();
     for (KnowledgeArea area : KnowledgeArea.values()) {
       List<Question> available = bank.stream().filter(q -> q.getArea() == area && valid(q, policy, sources))
           .collect(Collectors.toCollection(ArrayList::new));
@@ -94,12 +95,22 @@ public class ExamQuestionService {
         case CAUTION -> 3;
         case HIGH_RISK -> 4;
       } : 1;
-      if (available.size() < requiredCount || essayRequired && available.get(0).getType() != QuestionType.ESSAY) {
-        throw new IllegalStateException(area.getLabel() + " 분야의 발행 문제가 부족합니다.");
+      boolean missingQuestions = available.size() < requiredCount;
+      boolean missingEssay = essayRequired && available.stream().noneMatch(q -> q.getType() == QuestionType.ESSAY);
+      if (missingQuestions) {
+        preparationIssues.add(area.getLabel() + ": 발행 문제 " + (requiredCount - available.size()) + "개 부족 (현재 "
+            + available.size() + "개 / 최소 " + requiredCount + "개)");
+      }
+      if (missingEssay) {
+        preparationIssues.add(area.getLabel() + ": 서술형 발행 문제 최소 1개 필요 (고위험 필수)");
+      }
+      if (missingQuestions || missingEssay) {
+        continue;
       }
       int count = area == KnowledgeArea.RESPONSIBILITY ? requiredCount : Math.min(2, available.size());
       if (weights.get(area) < count) {
-        throw new IllegalStateException(area.getLabel() + " 분야의 배점은 문항 수 이상이어야 합니다.");
+        preparationIssues.add(area.getLabel() + " 분야의 배점은 문항 수 이상이어야 합니다.");
+        continue;
       }
       List<Question> selected = available.subList(0, count);
       long originalTotal = selected.stream().mapToLong(Question::getPoints).sum();
@@ -115,6 +126,9 @@ public class ExamQuestionService {
         result.add(snapshot);
         allocated += points;
       }
+    }
+    if (!preparationIssues.isEmpty()) {
+      throw new IllegalStateException(String.join("\n", preparationIssues));
     }
     return result;
   }

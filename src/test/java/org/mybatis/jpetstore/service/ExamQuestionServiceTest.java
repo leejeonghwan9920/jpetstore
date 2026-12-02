@@ -16,6 +16,7 @@
 package org.mybatis.jpetstore.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -66,6 +67,29 @@ class ExamQuestionServiceTest {
     assertThat(exam).filteredOn(q -> q.getArea() == KnowledgeArea.ENVIRONMENT).extracting(ExamQuestion::getQuestionId)
         .containsExactly(13L, 11L);
     assertThat(exam.stream().mapToInt(ExamQuestion::getPoints).sum()).isEqualTo(100);
+  }
+
+  @Test
+  void reportsAllMissingAreasWithCounts() {
+    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(List.of());
+
+    assertThatThrownBy(() -> service.compose(policy(), knowledge())).isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("생활환경: 발행 문제 1개 부족").hasMessageContaining("일상 관리: 발행 문제 1개 부족")
+        .hasMessageContaining("장기 부재 대응: 발행 문제 1개 부족").hasMessageContaining("책임구매: 발행 문제 2개 부족");
+  }
+
+  @Test
+  void reportsMissingEssayEvenWhenResponsibilityCountIsEnough() {
+    ExamPolicy policy = policy();
+    policy.setRiskLevel(RiskLevel.HIGH_RISK);
+    when(questionMapper.getPublishedQuestionListByProduct("P-1"))
+        .thenReturn(List.of(question(41, KnowledgeArea.RESPONSIBILITY), question(42, KnowledgeArea.RESPONSIBILITY),
+            question(43, KnowledgeArea.RESPONSIBILITY), question(44, KnowledgeArea.RESPONSIBILITY)));
+
+    assertThatThrownBy(() -> service.compose(policy, knowledge())).isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("생활환경: 발행 문제 1개 부족").hasMessageContaining("일상 관리: 발행 문제 1개 부족")
+        .hasMessageContaining("장기 부재 대응: 발행 문제 1개 부족").hasMessageContaining("책임구매: 서술형 발행 문제 최소 1개 필요")
+        .hasMessageNotContaining("책임구매: 발행 문제");
   }
 
   private static ExamPolicy policy() {
