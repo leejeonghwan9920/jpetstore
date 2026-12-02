@@ -71,7 +71,7 @@ git merge develop
 예시:
 
 ```text
-feat: AI 문제 초안 생성 및 문제 은행 검수·발행 기능 구현
+feat: AI 초안 생성 및 문제 은행 검수·발행 기능 구현
 feat: 발행 문제 기반 시험 출제 및 응시 화면 구현
 fix: 장바구니 담기 시 인증서 확인 누락 수정
 refactor: 시험 출제 로직을 ExamService로 분리
@@ -127,12 +127,12 @@ PR을 올리기 전에는 다음 항목을 확인합니다.
 ## 7. DB 규칙
 
 - DB는 MySQL 8입니다. 서버는 AWS RDS를 사용합니다.
-- 로컬 DB는 직접 설치한 MySQL을 쓰거나 `docker compose up -d mysql`로 실행합니다. 직접 설치한 MySQL을 쓸 때는 `DB_USERNAME`, `DB_PASSWORD` 환경변수로 본인 계정을 지정합니다.
-- 앱이 시작할 때 `database/mysql/`의 스크립트로 `jpetstore` DB, 테이블, 초기 데이터가 자동으로 만들어집니다. 이미 있는 테이블과 데이터는 건너뜁니다.
+- 로컬은 각자 설치한 MySQL을 사용하고, `DB_USERNAME`, `DB_PASSWORD` 환경변수로 본인 계정을 지정합니다. (Docker를 쓰면 `docker compose up -d mysql`)
+- 앱이 시작할 때 `database/mysql/`의 스크립트로 `jpetstore` DB, 테이블, 초기 데이터가 자동으로 만들어집니다. 이미 있는 테이블은 건너뛰고, 데이터는 아래 규칙을 따릅니다.
 - 기존 Mapper가 테이블 이름을 대문자로 쓰므로 MySQL은 `lower_case_table_names=1`로 실행합니다. `docker-compose.yaml`에 설정되어 있으며, 서버에 MySQL을 직접 설치할 때도 같은 설정이 필요합니다.
-- 스키마와 초기 데이터는 MySQL 스크립트(`src/main/resources/database/mysql/`)로 관리합니다. 테이블은 `create table if not exists`, 초기 데이터는 `INSERT IGNORE`로 작성합니다.
+- 스키마와 초기 데이터는 MySQL 스크립트(`src/main/resources/database/mysql/`)로 관리합니다. 테이블은 `create table if not exists`, 초기 데이터는 `INSERT IGNORE`로 작성합니다(Pet License 지식·정책은 아래 예외).
 - Pet License 초기 데이터는 `03-pet-dataload.sql`에 둡니다. 선택지·정답·필수 개념 같은 목록 값은 `|`로 구분해 저장합니다.
-- 지식(`pet_knowledge`)과 시험 정책(`pet_exam_policy`)은 `03-pet-dataload.sql`이 기준입니다. `INSERT ... ON DUPLICATE KEY UPDATE`로 작성해 파일을 고치면 다음 앱 시작 때 DB에도 반영됩니다. 문제(`pet_question`)는 관리자 검수 결과를 덮어쓰지 않도록 `INSERT IGNORE`로 둡니다.
+- 지식(`pet_knowledge`)과 시험 정책(`pet_exam_policy`)은 `03-pet-dataload.sql`이 기준입니다. `INSERT ... ON DUPLICATE KEY UPDATE`로 작성해 파일을 고치면 다음 앱 시작 때 DB에도 반영됩니다. 시험 정책에 등록하지 않은 상품의 위험도는 일반입니다. 문제(`pet_question`)는 관리자 검수 결과를 덮어쓰지 않도록 `INSERT IGNORE`로 둡니다.
   - 예외: 문제 #1~#9는 개발과 테스트를 위한 Goldfish 샘플입니다. 지식이 바뀌면 함께 맞출 수 있도록 문제 내용(문제·선택지·정답·필수 개념·해설)만 파일 기준으로 갱신하고, 발행·반려 같은 상태는 그대로 둡니다.
 - 단위 테스트는 HSQLDB 내장 DB로 실행합니다. 스키마나 초기 데이터를 바꾸면 HSQLDB 스크립트(`jpetstore-hsqldb-schema.sql`, `jpetstore-hsqldb-dataload.sql`)도 함께 수정합니다.
 - 신규 테이블은 `pet_` 접두사를 사용합니다. 회원·상품과 연결되는 데이터는 기존 `ACCOUNT.userid`, `PRODUCT.productid`를 외래키로 참조합니다.
@@ -142,7 +142,10 @@ PR을 올리기 전에는 다음 항목을 확인합니다.
 ## 8. 설정 및 보안
 
 - 비밀번호, 토큰, API 키, SSH 키 등 실제 인증 정보는 저장소에 작성하지 않습니다.
-- AI API 키와 DB 접속 정보(`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)는 환경변수로 주입합니다. `.env`와 `*.properties`는 `.gitignore`에 포함되어 있습니다.
+- AI API 키와 DB 접속 정보(`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)는 환경변수로 주입합니다.
+  - `ANTHROPIC_API_KEY`가 있으면 Claude API(기본 모델 `claude-haiku-5-5`, `ANTHROPIC_MODEL`로 변경 가능)를 쓰고, 없으면 `MockAiClient`로 동작합니다.
+  - 로컬은 `~/.zshrc`에 `export ANTHROPIC_API_KEY=...`, 서버는 `/etc/jpetstore.env`에 `ANTHROPIC_API_KEY=...`로 넣습니다.
+- `.env`와 `*.properties`는 `.gitignore`에 포함되어 있습니다.
 - 예시가 필요하면 실제 값이 아닌 샘플 값만 문서화합니다.
 - 기존 SQL 초기 데이터 삭제, 공용 DB 데이터 삭제, Git reset, 강제 푸시 등 복구가 어려운 작업은 사전 합의 후 진행합니다.
 
@@ -150,11 +153,11 @@ PR을 올리기 전에는 다음 항목을 확인합니다.
 
 작업 성격에 맞는 검증을 수행하고 PR에 결과를 남깁니다.
 
-- 빌드·전체 테스트: `./mvnw clean verify` (JDK 21). 화면 전환 테스트가 실제 DB로 실행되므로 먼저 `docker compose up -d mysql`로 DB를 띄웁니다.
-- 단위 테스트: Service처럼 순수 로직이 있는 코드. Mapper와 `AiClient`는 Mockito로 대체합니다.
+- 빌드·전체 테스트: `./mvnw clean verify` (JDK 21). 화면 전환 테스트가 실제 DB로 실행되므로 로컬 MySQL을 먼저 실행합니다.
+- 단위 테스트: Service처럼 순수 로직이 있는 코드. Mapper와 `AiClient`는 Mockito로 대체하고, 실제 AI API는 호출하지 않습니다.
 - Mapper 테스트: 기존 `MapperTestContext`처럼 HSQLDB 내장 DB를 사용합니다.
 - 화면 전환 테스트: `ScreenTransitionIT`. 구매 제한 등으로 시나리오가 바뀌면 테스트 코드를 수정하되 기존 화면 전환 검증 항목은 유지합니다.
-- 직접 실행 확인: `docker compose up -d mysql`로 DB를 띄우고 `./mvnw clean package -DskipTests` 후 `./mvnw cargo:run -P tomcat9` → http://localhost:8080/jpetstore/ (j2ee / j2ee)
+- 직접 실행 확인: 로컬 MySQL을 실행하고 `./mvnw clean package -DskipTests` 후 `./mvnw cargo:run -P tomcat9` → http://localhost:8080/jpetstore/ (j2ee / j2ee)
 
 ## 10. 문서 업데이트 기준
 
