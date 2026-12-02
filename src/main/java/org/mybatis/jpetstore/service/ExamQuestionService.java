@@ -16,10 +16,12 @@
 package org.mybatis.jpetstore.service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -77,7 +79,8 @@ public class ExamQuestionService {
     Map<Long, Knowledge> sources = knowledge.stream().collect(Collectors.toMap(Knowledge::getKnowledgeId, k -> k));
     List<Question> bank = questionMapper.getPublishedQuestionListByProduct(policy.getProductId());
     Map<KnowledgeArea, Integer> weights = weights(policy);
-    List<ExamQuestion> result = new ArrayList<>();
+    Map<KnowledgeArea, List<Question>> essays = new EnumMap<>(KnowledgeArea.class);
+    Map<KnowledgeArea, List<Question>> others = new EnumMap<>(KnowledgeArea.class);
     for (KnowledgeArea area : KnowledgeArea.values()) {
       List<Question> available = bank.stream().filter(q -> q.getArea() == area && valid(q, policy, sources))
           .collect(Collectors.toCollection(ArrayList::new));
@@ -85,36 +88,71 @@ public class ExamQuestionService {
       // FR-05: questions the member has not seen come first, then the ones given longest ago
       available.sort(Comparator.comparingLong(
           q -> lastUsed.containsKey(q.getQuestionId()) ? lastUsed.get(q.getQuestionId()).getTime() : Long.MIN_VALUE));
-      boolean essayRequired = policy.getRiskLevel() == RiskLevel.HIGH_RISK && area == KnowledgeArea.RESPONSIBILITY;
-      if (essayRequired) {
-        available.sort((a, b) -> Boolean.compare(b.getType() == QuestionType.ESSAY, a.getType() == QuestionType.ESSAY));
-      }
+      essays.put(area, available.stream().filter(q -> q.getType() == QuestionType.ESSAY)
+          .collect(Collectors.toCollection(ArrayList::new)));
+      others.put(area, available.stream().filter(q -> q.getType() != QuestionType.ESSAY)
+          .collect(Collectors.toCollection(ArrayList::new)));
+    }
+    Set<KnowledgeArea> essayAreas = essayAreas(policy.getRiskLevel(), essays, others);
+    List<ExamQuestion> result = new ArrayList<>();
+    for (KnowledgeArea area : KnowledgeArea.values()) {
+      boolean withEssay = essayAreas.contains(area);
+      int availableCount = others.get(area).size() + (withEssay ? 1 : 0);
       int requiredCount = area == KnowledgeArea.RESPONSIBILITY ? switch (policy.getRiskLevel()) {
         case NORMAL -> 2;
         case CAUTION -> 3;
         case HIGH_RISK -> 4;
       } : 1;
-      if (available.size() < requiredCount || essayRequired && available.get(0).getType() != QuestionType.ESSAY) {
+      if (availableCount < requiredCount) {
         throw new IllegalStateException(area.getLabel() + " 분야의 발행 문제가 부족합니다.");
       }
-      int count = area == KnowledgeArea.RESPONSIBILITY ? requiredCount : Math.min(2, available.size());
+      int count = area == KnowledgeArea.RESPONSIBILITY ? requiredCount : Math.min(2, availableCount);
       if (weights.get(area) < count) {
         throw new IllegalStateException(area.getLabel() + " 분야의 배점은 문항 수 이상이어야 합니다.");
       }
-      List<Question> selected = available.subList(0, count);
-      long originalTotal = selected.stream().mapToLong(Question::getPoints).sum();
-      int allocated = 0;
-      for (int i = 0; i < selected.size(); i++) {
-        Question original = selected.get(i);
-        int points = i == selected.size() - 1 ? weights.get(area) - allocated
-            : Math.max(1, Math.min(weights.get(area) - allocated - (selected.size() - i - 1),
-                (int) (weights.get(area) * (long) original.getPoints() / originalTotal)));
-        ExamQuestion snapshot = snapshot(original);
-        snapshot.setSeq(result.size() + 1);
-        snapshot.setPoints(points);
-        result.add(snapshot);
-        allocated += points;
+      List<Question> selected = new ArrayList<>();
+      if (withEssay) {
+        selected.add(essays.get(area).get(0));
       }
+      selected.addAll(others.get(area).subList(0, count - selected.size()));
+      // the area's points are split equally; the remainder goes to the last questions
+      int base = weights.get(area) / selected.size();
+      int remainder = weights.get(area) % selected.size();
+      for (int i = 0; i < selected.size(); i++) {
+        ExamQuestion snapshot = snapshot(selected.get(i));
+        snapshot.setSeq(result.size() + 1);
+        snapshot.setPoints(base + (i >= selected.size() - remainder ? 1 : 0));
+        result.add(snapshot);
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Picks the areas that get exactly one essay each. NORMAL: one essay in any area. CAUTION: one essay in
+   * RESPONSIBILITY. HIGH_RISK: one essay in RESPONSIBILITY and one in another area.
+   */
+  private Set<KnowledgeArea> essayAreas(RiskLevel risk, Map<KnowledgeArea, List<Question>> essays,
+      Map<KnowledgeArea, List<Question>> others) {
+    Set<KnowledgeArea> result = EnumSet.noneOf(KnowledgeArea.class);
+    if (risk != RiskLevel.NORMAL) {
+      if (essays.get(KnowledgeArea.RESPONSIBILITY).isEmpty()) {
+        throw new IllegalStateException(KnowledgeArea.RESPONSIBILITY.getLabel() + " 분야의 서술형 발행 문제가 부족합니다.");
+      }
+      result.add(KnowledgeArea.RESPONSIBILITY);
+    }
+    if (risk != RiskLevel.CAUTION) {
+      List<KnowledgeArea> candidates = Arrays.stream(KnowledgeArea.values())
+          .filter(area -> risk == RiskLevel.NORMAL || area != KnowledgeArea.RESPONSIBILITY)
+          .filter(area -> !essays.get(area).isEmpty()).collect(Collectors.toCollection(ArrayList::new));
+      if (candidates.isEmpty()) {
+        throw new IllegalStateException(risk == RiskLevel.NORMAL ? "서술형 발행 문제가 부족합니다."
+            : KnowledgeArea.RESPONSIBILITY.getLabel() + " 외 분야의 서술형 발행 문제가 부족합니다.");
+      }
+      Collections.shuffle(candidates);
+      // an area that has only essays must take its essay
+      candidates.sort(Comparator.comparing(area -> !others.get(area).isEmpty()));
+      result.add(candidates.get(0));
     }
     return result;
   }
@@ -125,10 +163,10 @@ public class ExamQuestionService {
       result.put(area, policy.getRiskLevel() == RiskLevel.NORMAL ? 25 : 20);
     }
     if (policy.getRiskLevel() == RiskLevel.CAUTION) {
-      result.put(KnowledgeArea.ENVIRONMENT, 24);
+      result.put(KnowledgeArea.ENVIRONMENT, 23);
       result.put(KnowledgeArea.DAILY_CARE, 23);
       result.put(KnowledgeArea.LONG_ABSENCE, 23);
-      result.put(KnowledgeArea.RESPONSIBILITY, 30);
+      result.put(KnowledgeArea.RESPONSIBILITY, 31);
     } else if (policy.getRiskLevel() == RiskLevel.HIGH_RISK) {
       result.put(KnowledgeArea.RESPONSIBILITY, 40);
     }

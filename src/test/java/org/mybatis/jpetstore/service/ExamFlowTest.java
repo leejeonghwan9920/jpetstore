@@ -91,6 +91,8 @@ class ExamFlowTest {
         + "area_weights='ENVIRONMENT:25|DAILY_CARE:25|LONG_ABSENCE:25|RESPONSIBILITY:25' WHERE productid='FI-FW-02'");
     jdbc.update("UPDATE pet_question SET status='PUBLISHED' WHERE question_id <= 8");
     jdbc.update("UPDATE pet_knowledge SET verified=TRUE WHERE productid='FI-FW-02'");
+    // FL-DSH-01 stands for a product without verified knowledge
+    jdbc.update("UPDATE pet_knowledge SET verified=FALSE WHERE productid='FL-DSH-01'");
     reset(aiClient);
   }
 
@@ -108,7 +110,8 @@ class ExamFlowTest {
     Exam exam = start();
     assertThat(examService.start("j2ee", "FI-FW-02").getExamId()).isEqualTo(exam.getExamId());
     List<ExamQuestion> questions = examService.getQuestions("j2ee", exam.getExamId());
-    assertThat(questions).hasSize(8);
+    assertThat(questions).hasSize(7);
+    assertThat(questions).filteredOn(q -> q.getType() == QuestionType.ESSAY).hasSize(1);
     assertThat(questions.stream().mapToInt(ExamQuestion::getPoints).sum()).isEqualTo(100);
     assertThat(questions).extracting(ExamQuestion::getArea).contains(KnowledgeArea.values());
     assertThat(questions).allMatch(q -> q.getQuestionId() != 9L);
@@ -126,8 +129,8 @@ class ExamFlowTest {
     assertThat(graded.getRetryAvailableAt()).isNull();
     examService.submit("j2ee", exam.getExamId(), Map.of());
     gradingService.grade("j2ee", exam.getExamId());
-    assertThat(examService.getAnswers("j2ee", exam.getExamId())).hasSize(8);
-    verify(aiClient, times(2)).gradeEssay(any());
+    assertThat(examService.getAnswers("j2ee", exam.getExamId())).hasSize(7);
+    verify(aiClient, times(1)).gradeEssay(any());
     assertThatThrownBy(() -> examService.start("j2ee", "FI-FW-02")).isInstanceOf(IllegalStateException.class);
   }
 
@@ -135,7 +138,7 @@ class ExamFlowTest {
   void invalidSubmissionRollsBackAllAnswers() {
     Exam exam = start();
     Map<String, String> answers = correctAnswers(exam);
-    ExamQuestion last = examService.getQuestions("j2ee", exam.getExamId()).get(7);
+    ExamQuestion last = examService.getQuestions("j2ee", exam.getExamId()).get(6);
     answers.remove("answer_" + last.getExamQuestionId());
     assertThatThrownBy(() -> examService.submit("j2ee", exam.getExamId(), answers))
         .isInstanceOf(IllegalStateException.class);
@@ -151,7 +154,7 @@ class ExamFlowTest {
     Exam pending = gradingService.grade("j2ee", exam.getExamId());
     assertThat(pending.getStatus()).isEqualTo(ExamStatus.GRADING_PENDING);
     assertThat(pending.getResult()).isNull();
-    assertThat(examService.getAnswers("j2ee", exam.getExamId())).hasSize(8);
+    assertThat(examService.getAnswers("j2ee", exam.getExamId())).hasSize(7);
     assertThat(examService.start("j2ee", "FI-FW-02").getExamId()).isEqualTo(exam.getExamId());
     reset(aiClient);
     assertThat(gradingService.grade("j2ee", exam.getExamId()).getResult()).isEqualTo(ExamResult.PASS);
@@ -216,7 +219,7 @@ class ExamFlowTest {
     assertThat(caution.getPassScore()).isEqualTo(85);
     assertThat(examService.getQuestions("ACID", caution.getExamId()).stream()
         .filter(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).mapToInt(ExamQuestion::getPoints).sum())
-            .isEqualTo(30);
+            .isEqualTo(31);
     assertThat(examService.getQuestions("ACID", caution.getExamId()))
         .filteredOn(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).hasSize(3);
     assertThat(jdbc.queryForObject("SELECT pass_score FROM pet_exam_policy WHERE productid='FI-FW-02'", Integer.class))
@@ -249,7 +252,8 @@ class ExamFlowTest {
     Exam exam = start();
     List<ExamQuestion> questions = examService.getQuestions("j2ee", exam.getExamId());
     assertThat(exam.getPassScore()).isEqualTo(90);
-    assertThat(questions).hasSize(10);
+    assertThat(questions).hasSize(9);
+    assertThat(questions).filteredOn(q -> q.getType() == QuestionType.ESSAY).hasSize(2);
     assertThat(questions).filteredOn(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).hasSize(4);
     assertThat(questions.stream().mapToInt(ExamQuestion::getPoints).sum()).isEqualTo(100);
     examService.submit("j2ee", exam.getExamId(), correctAnswers(exam));
