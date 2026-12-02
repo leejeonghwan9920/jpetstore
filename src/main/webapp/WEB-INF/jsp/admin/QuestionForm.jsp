@@ -16,6 +16,7 @@
 
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-5" />
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 
 <c:set var="base" value="${pageContext.request.contextPath}/admin/questions" />
@@ -25,7 +26,7 @@
 </div>
 <div class="ClearFloat"></div>
 
-<div id="Catalog">
+<div id="Catalog" class="License LicenseAdmin">
 
     <c:choose>
         <c:when test="${question == null}"><h2>${fn:escapeXml(questionForm.productId)} 문제 직접 작성</h2></c:when>
@@ -44,12 +45,12 @@
     </c:if>
 
     <c:if test="${question != null}">
-        <table>
+        <div class="LicenseTableScroll"><table>
             <tr><th>상품</th><td>${question.productId}</td><th>분야</th><td>${question.area.label}</td></tr>
             <tr><th>생성 방식</th><td>${question.sourceType.label}</td><th>생성 일시</th><td><fmt:formatDate value="${question.createdAt}" pattern="yyyy-MM-dd HH:mm" /></td></tr>
             <tr><th>검수자</th><td><c:out value="${question.reviewedBy}" /></td><th>검수 일시</th><td><fmt:formatDate value="${question.reviewedAt}" pattern="yyyy-MM-dd HH:mm" /></td></tr>
             <tr><th>발행 일시</th><td><fmt:formatDate value="${question.publishedAt}" pattern="yyyy-MM-dd HH:mm" /></td><th>반려 사유</th><td><c:out value="${question.rejectReason}" /></td></tr>
-        </table>
+        </table></div>
     </c:if>
 
     <c:choose>
@@ -60,7 +61,7 @@
             </c:choose>
             <form action="${formAction}" method="post">
                 <input type="hidden" name="productId" value="${fn:escapeXml(questionForm.productId)}" />
-                <table>
+                <div class="LicenseTableScroll"><table>
                     <tr>
                         <th>근거 지식</th>
                         <td style="text-align: left;">
@@ -120,12 +121,12 @@
                         <th>해설</th>
                         <td><textarea name="explanation" rows="2" cols="70"><c:out value="${questionForm.explanation}" /></textarea></td>
                     </tr>
-                </table>
+                </table></div>
                 <div class="FormActions"><input type="submit" value="${question == null ? '검수 대기로 등록' : '수정 저장'}" /></div>
             </form>
         </c:when>
         <c:otherwise>
-            <table>
+            <div class="LicenseTableScroll"><table>
                 <tr><th>유형 / 난이도 / 배점</th><td style="text-align: left;">${question.type.label} / ${question.difficulty.label} / ${question.points}점</td></tr>
                 <tr><th>문제</th><td style="text-align: left;"><c:out value="${question.question}" /></td></tr>
                 <c:if test="${not empty question.options}">
@@ -138,7 +139,7 @@
                     <tr><th>필수 개념</th><td style="text-align: left;"><c:forEach var="value" items="${question.keyConcepts}" varStatus="s"><c:if test="${!s.first}"> | </c:if><c:out value="${value}" /></c:forEach></td></tr>
                 </c:if>
                 <tr><th>해설</th><td style="text-align: left;"><c:out value="${question.explanation}" /></td></tr>
-            </table>
+            </table></div>
         </c:otherwise>
     </c:choose>
 
@@ -171,7 +172,7 @@
     </c:if>
 
     <h3 class="SectionTitle">근거 지식</h3>
-    <table>
+    <div class="LicenseTableScroll"><table>
         <c:forEach var="knowledge" items="${knowledgeList}">
             <tr>
                 <th class="NoWrap">#${knowledge.knowledgeId}<br />${knowledge.area.label}</th>
@@ -182,7 +183,7 @@
                 </td>
             </tr>
         </c:forEach>
-    </table>
+    </table></div>
 
     <div class="PageEnd"></div>
 

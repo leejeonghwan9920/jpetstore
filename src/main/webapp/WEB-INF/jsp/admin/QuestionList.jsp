@@ -16,15 +16,16 @@
 
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-5" />
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 
-<div id="Catalog">
+<div id="Catalog" class="License LicenseAdmin LicenseAdminList">
 
-    <h2>문제 은행</h2>
+    <header class="LicenseHeading"><p class="LicenseEyebrow">PET LICENSE · 관리자</p><h2>문제 은행</h2><p class="LicenseLead">문제를 검수하고 시험에 발행합니다.</p></header>
 
-    <h3>상품별 발행 현황</h3>
+    <h3 class="SectionTitle">상품별 발행 현황</h3>
     <p>실제 시험 출제 규칙(지식 4분야, 분야별 문항 수, 위험도별 책임구매 문항)으로 확인합니다.</p>
-    <table>
+    <div class="LicenseTableScroll"><table class="LicenseCoverage">
         <tr>
             <th>상품</th>
             <th>발행 문제</th>
@@ -45,16 +46,16 @@
                 <td>${coverage.totalPoints}점</td>
                 <td>
                     <c:choose>
-                        <c:when test="${coverage.ready}">출제 가능</c:when>
-                        <c:otherwise><b>출제 불가</b><br /><c:out value="${coverage.preparationIssue}" /></c:otherwise>
+                        <c:when test="${coverage.ready}"><span class="LicenseStatus">출제 가능</span></c:when>
+                        <c:otherwise><span class="LicenseStatus LicenseStatusPending">준비 중</span><p class="LicensePreparationIssues"><c:out value="${coverage.preparationIssue}" /></p></c:otherwise>
                     </c:choose>
                 </td>
             </tr>
         </c:forEach>
-    </table>
+    </table></div>
 
     <h3 class="SectionTitle">문제 목록</h3>
-    <form action="${pageContext.request.contextPath}/admin/questions" method="get" style="margin-bottom: 3ex;">
+    <form action="${pageContext.request.contextPath}/admin/questions" method="get" class="LicenseAdminFilters">
         상품
         <select name="productId">
             <option value="">전체</option>
@@ -93,7 +94,7 @@
             <a class="Button" href="${pageContext.request.contextPath}/admin/questions/generate?productId=${fn:escapeXml(param.productId)}">AI 초안 생성</a></p>
     </c:if>
 
-    <table style="margin-top: 2ex;">
+    <div class="LicenseTableScroll"><table>
         <tr>
             <th>ID</th>
             <th>상품</th>
@@ -126,7 +127,7 @@
                 <td colspan="9">조건에 맞는 문제가 없습니다.</td>
             </tr>
         </c:if>
-    </table>
+    </table></div>
 
     <div class="PageEnd"></div>
 

@@ -16,6 +16,7 @@
 
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-5" />
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 
 <c:set var="base" value="${pageContext.request.contextPath}/admin/questions" />
@@ -25,14 +26,14 @@
 </div>
 <div class="ClearFloat"></div>
 
-<div id="Catalog">
+<div id="Catalog" class="License LicenseAdmin">
 
     <h2>${fn:escapeXml(productId)} AI 초안 생성</h2>
     <p>선택한 검증 지식과 상품 정보만 AI에 전달합니다. 형식 검증을 통과한 문제만 검수 대기 상태로 저장되며, 검수 후 발행해야 시험에 출제됩니다.</p>
 
     <form action="${base}/generate" method="post">
         <input type="hidden" name="productId" value="${fn:escapeXml(productId)}" />
-        <table>
+        <div class="LicenseTableScroll"><table>
             <tr>
                 <th>근거 지식</th>
                 <td style="text-align: left;">
@@ -67,7 +68,7 @@
                     <input type="number" name="count" min="1" max="${maxCount}" value="${count}" size="4" />개 (최대 ${maxCount}개)
                 </td>
             </tr>
-        </table>
+        </table></div>
         <div class="FormActions"><input type="submit" value="AI 초안 생성" /></div>
     </form>
 
@@ -80,7 +81,7 @@
             <c:otherwise>
                 <p>저장 ${fn:length(result.savedQuestions)}개, 검증 실패 ${fn:length(result.rejectedDrafts)}개</p>
                 <c:if test="${not empty result.savedQuestions}">
-                    <table>
+                    <div class="LicenseTableScroll"><table>
                         <tr><th>ID</th><th>유형</th><th>배점</th><th>문제 (검수 대기)</th></tr>
                         <c:forEach var="question" items="${result.savedQuestions}">
                             <tr>
@@ -90,12 +91,12 @@
                                 <td style="text-align: left;"><a href="${base}/${question.questionId}"><c:out value="${question.question}" /></a></td>
                             </tr>
                         </c:forEach>
-                    </table>
+                    </table></div>
                     <p><a class="Button" href="${base}?productId=${fn:escapeXml(productId)}&amp;status=DRAFT">검수 대기 문제 보러 가기</a></p>
                 </c:if>
                 <c:if test="${not empty result.rejectedDrafts}">
                     <h3 class="SectionTitle">검증 실패 (저장되지 않음)</h3>
-                    <table>
+                    <div class="LicenseTableScroll"><table>
                         <tr><th>문제</th><th>실패 이유</th></tr>
                         <c:forEach var="rejected" items="${result.rejectedDrafts}">
                             <tr>
@@ -105,7 +106,7 @@
                                 </td>
                             </tr>
                         </c:forEach>
-                    </table>
+                    </table></div>
                     <p>조건을 바꾸거나 다시 생성해 주세요.</p>
                 </c:if>
             </c:otherwise>
