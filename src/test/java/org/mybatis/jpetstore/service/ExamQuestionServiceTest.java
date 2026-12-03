@@ -118,6 +118,30 @@ class ExamQuestionServiceTest {
         .isInstanceOf(IllegalStateException.class).hasMessageContaining("서술형");
   }
 
+  @Test
+  void listsEveryShortageAtOnce() {
+    List<Question> bank = new ArrayList<>();
+    bank.add(question(1, KnowledgeArea.ENVIRONMENT));
+    bank.add(question(2, KnowledgeArea.RESPONSIBILITY));
+    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(bank);
+
+    assertThat(service.getShortages(policy(RiskLevel.CAUTION), knowledge())).containsExactly("책임구매: 2개 · 서술형 1개",
+        "일상 관리: 1개", "장기 부재 대응: 1개");
+    assertThat(service.getShortages(policy(RiskLevel.NORMAL), knowledge())).containsExactly("책임구매: 1개", "일상 관리: 1개",
+        "장기 부재 대응: 1개", "서술형: 1개");
+    assertThat(service.getShortages(policy(RiskLevel.HIGH_RISK), knowledge())).containsExactly("책임구매: 3개 · 서술형 1개",
+        "일상 관리: 1개", "장기 부재 대응: 1개", "책임구매 외 분야: 서술형 1개");
+  }
+
+  @Test
+  void noShortageWhenTheBankIsEnough() {
+    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(bankWithEssays());
+
+    for (RiskLevel risk : RiskLevel.values()) {
+      assertThat(service.getShortages(policy(risk), knowledge())).isEmpty();
+    }
+  }
+
   private static List<Question> bankWithEssays() {
     List<Question> bank = new ArrayList<>();
     long id = 1;

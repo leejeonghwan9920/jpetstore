@@ -27,6 +27,7 @@ import org.mybatis.jpetstore.domain.ExamPolicy;
 import org.mybatis.jpetstore.domain.ExamQuestion;
 import org.mybatis.jpetstore.domain.ExamResult;
 import org.mybatis.jpetstore.domain.ExamStatus;
+import org.mybatis.jpetstore.domain.Knowledge;
 import org.mybatis.jpetstore.domain.QuestionType;
 import org.mybatis.jpetstore.domain.QuestionUsage;
 import org.mybatis.jpetstore.mapper.AnswerMapper;
@@ -73,7 +74,13 @@ public class ExamService {
   public String getPreparationIssue(String productId) {
     try {
       studyService.requireExamProduct(productId);
-      questionService.compose(studyService.getPolicy(productId), studyService.getKnowledge(productId));
+      ExamPolicy policy = studyService.getPolicy(productId);
+      List<Knowledge> knowledge = studyService.getKnowledge(productId);
+      List<String> shortages = questionService.getShortages(policy, knowledge);
+      if (!shortages.isEmpty()) {
+        return "발행 문제가 부족합니다.\n" + String.join(", ", shortages);
+      }
+      questionService.compose(policy, knowledge);
       return "";
     } catch (IllegalStateException exception) {
       return exception.getMessage();

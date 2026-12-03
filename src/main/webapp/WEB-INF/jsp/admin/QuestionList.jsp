@@ -17,90 +17,105 @@
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-1" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261203-3" />
 
-<div id="Catalog">
+<div id="Catalog" class="License Admin">
 
-    <h2>문제 은행</h2>
+    <header class="LicenseHeading">
+        <h2>문제 은행</h2>
+        <p class="LicenseLead">AI 초안을 검수해 발행하고, 상품별로 시험을 낼 수 있는지 확인합니다.</p>
+    </header>
 
-    <h3>상품별 발행 현황</h3>
-    <p>실제 시험 출제 규칙(지식 4분야, 분야별 문항 수, 위험도별 책임구매 문항)으로 확인합니다.</p>
+    <h3 class="SectionTitle">상품별 발행 현황</h3>
+    <p class="Muted">실제 시험 출제 규칙(분야별 문항 수, 위험도별 책임구매 문항, 서술형 수)으로 확인합니다.</p>
+    <div class="LicenseTableScroll">
     <table>
         <tr>
             <th>상품</th>
-            <th>발행 문제</th>
+            <th class="Num">발행 문제</th>
             <c:forEach var="area" items="${areas}">
-                <th>${area.label}</th>
+                <th class="Num">${area.label}</th>
             </c:forEach>
-            <th>배점 합계</th>
+            <th class="Num">배점 합계</th>
             <th>상태</th>
         </tr>
         <c:forEach var="coverage" items="${coverageList}">
             <tr>
-                <td><a href="${pageContext.request.contextPath}/admin/questions?productId=${coverage.productId}">${coverage.productId}</a>
-                    <c:out value="${coverage.productName}" /></td>
-                <td class="NoWrap">${coverage.questionCount}개</td>
+                <td class="ProductCell"><a href="${pageContext.request.contextPath}/admin/questions?productId=${coverage.productId}#question-list">${coverage.productId}</a>
+                    <div class="Muted"><c:out value="${coverage.productName}" /></div></td>
+                <td class="Num">${coverage.questionCount}개</td>
                 <c:forEach var="area" items="${areas}">
-                    <td class="NoWrap">${coverage.areaPoints[area]}점</td>
+                    <td class="Num">${coverage.areaPoints[area]}점</td>
                 </c:forEach>
-                <td>${coverage.totalPoints}점</td>
+                <td class="Num">${coverage.totalPoints}점</td>
                 <td>
                     <c:choose>
-                        <c:when test="${coverage.ready}">출제 가능</c:when>
-                        <c:otherwise><b>출제 불가</b><br /><c:out value="${coverage.preparationIssue}" /></c:otherwise>
+                        <c:when test="${coverage.ready}"><span class="AdminBadge Ready">출제 가능</span></c:when>
+                        <c:otherwise><span class="AdminBadge Blocked">출제 불가</span>
+                            <div class="Muted PrepIssue"><c:out value="${coverage.preparationIssue}" /></div></c:otherwise>
                     </c:choose>
                 </td>
             </tr>
         </c:forEach>
     </table>
+    </div>
 
-    <h3 class="SectionTitle">문제 목록</h3>
-    <form action="${pageContext.request.contextPath}/admin/questions" method="get" style="margin-bottom: 3ex;">
-        상품
-        <select name="productId">
-            <option value="">전체</option>
-            <c:forEach var="coverage" items="${coverageList}">
-                <option value="${coverage.productId}" ${coverage.productId == param.productId ? 'selected' : ''}>
-                    ${coverage.productId} <c:out value="${coverage.productName}" /></option>
-            </c:forEach>
-        </select>
-        분야
-        <select name="area">
-            <option value="">전체</option>
-            <c:forEach var="area" items="${areas}">
-                <option value="${area}" ${area.name() == param.area ? 'selected' : ''}>${area.label}</option>
-            </c:forEach>
-        </select>
-        유형
-        <select name="type">
-            <option value="">전체</option>
-            <c:forEach var="type" items="${types}">
-                <option value="${type}" ${type.name() == param.type ? 'selected' : ''}>${type.label}</option>
-            </c:forEach>
-        </select>
-        상태
-        <select name="status">
-            <option value="">전체</option>
-            <c:forEach var="status" items="${statuses}">
-                <option value="${status}" ${status.name() == param.status ? 'selected' : ''}>${status.label}</option>
-            </c:forEach>
-        </select>
+    <h3 class="SectionTitle" id="question-list">문제 목록</h3>
+    <form class="AdminFilter" action="${pageContext.request.contextPath}/admin/questions#question-list" method="get">
+        <label>상품
+            <select name="productId">
+                <option value="">전체</option>
+                <c:forEach var="coverage" items="${coverageList}">
+                    <option value="${coverage.productId}" ${coverage.productId == param.productId ? 'selected' : ''}>
+                        ${coverage.productId} <c:out value="${coverage.productName}" /></option>
+                </c:forEach>
+            </select>
+        </label>
+        <label>분야
+            <select name="area">
+                <option value="">전체</option>
+                <c:forEach var="area" items="${areas}">
+                    <option value="${area}" ${area.name() == param.area ? 'selected' : ''}>${area.label}</option>
+                </c:forEach>
+            </select>
+        </label>
+        <label>유형
+            <select name="type">
+                <option value="">전체</option>
+                <c:forEach var="type" items="${types}">
+                    <option value="${type}" ${type.name() == param.type ? 'selected' : ''}>${type.label}</option>
+                </c:forEach>
+            </select>
+        </label>
+        <label>상태
+            <select name="status">
+                <option value="">전체</option>
+                <c:forEach var="status" items="${statuses}">
+                    <option value="${status}" ${status.name() == param.status ? 'selected' : ''}>${status.label}</option>
+                </c:forEach>
+            </select>
+        </label>
         <input type="submit" value="조회" />
     </form>
 
     <c:if test="${not empty param.productId}">
-        <p class="ActionRow"><b>${fn:escapeXml(param.productId)} 문제 추가</b>
-            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/new?productId=${fn:escapeXml(param.productId)}">직접 작성</a>
-            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/generate?productId=${fn:escapeXml(param.productId)}">AI 초안 생성</a></p>
+        <div class="AdminToolbar">
+            <strong>${fn:escapeXml(param.productId)} 문제 추가</strong>
+            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/generate?productId=${fn:escapeXml(param.productId)}">AI 초안 생성</a>
+            <a class="Button Secondary" href="${pageContext.request.contextPath}/admin/questions/new?productId=${fn:escapeXml(param.productId)}">직접 작성</a>
+        </div>
     </c:if>
 
-    <table style="margin-top: 2ex;">
+    <div class="LicenseTableScroll">
+    <table>
         <tr>
             <th>ID</th>
             <th>상품</th>
             <th>분야</th>
             <th>유형</th>
             <th>난이도</th>
-            <th>배점</th>
+            <th class="Num">배점</th>
             <th>문제</th>
             <th>상태</th>
             <th>생성</th>
@@ -112,21 +127,23 @@
                 <td class="NoWrap">${question.area.label}</td>
                 <td class="NoWrap">${question.type.label}</td>
                 <td class="NoWrap">${question.difficulty.label}</td>
-                <td class="NoWrap">${question.points}</td>
-                <td style="text-align: left;">
+                <td class="Num">${question.points}</td>
+                <td>
                     <a href="${pageContext.request.contextPath}/admin/questions/${question.questionId}">
-                        <c:out value="${fn:length(question.question) > 40 ? fn:substring(question.question, 0, 40).concat('...') : question.question}" /></a>
+                        <c:out value="${fn:length(question.question) > 60 ? fn:substring(question.question, 0, 60).concat('...') : question.question}" /></a>
                 </td>
-                <td class="NoWrap">${question.status.label}</td>
-                <td class="NoWrap">${question.sourceType.label}<br /><fmt:formatDate value="${question.createdAt}" pattern="yyyy-MM-dd HH:mm" /></td>
+                <td><span class="AdminBadge ${question.status}">${question.status.label}</span></td>
+                <td class="NoWrap"><span class="AdminBadge ${question.sourceType}">${question.sourceType.label}</span>
+                    <div class="Muted"><fmt:formatDate value="${question.createdAt}" pattern="yyyy-MM-dd HH:mm" /></div></td>
             </tr>
         </c:forEach>
         <c:if test="${empty questionList}">
             <tr>
-                <td colspan="9">조건에 맞는 문제가 없습니다.</td>
+                <td colspan="9" class="LicenseEmpty">조건에 맞는 문제가 없습니다.</td>
             </tr>
         </c:if>
     </table>
+    </div>
 
     <div class="PageEnd"></div>
 
