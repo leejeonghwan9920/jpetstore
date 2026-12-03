@@ -156,6 +156,13 @@ PR을 올리기 전에는 다음 항목을 확인합니다.
 - 화면 전환 테스트: `ScreenTransitionIT`. 구매 제한 등으로 시나리오가 바뀌면 테스트 코드를 수정하되 기존 화면 전환 검증 항목은 유지합니다.
 - 직접 실행 확인: `docker compose up -d mysql`로 DB를 띄우고 `./mvnw clean package -DskipTests` 후 `./mvnw cargo:run -P tomcat9` → http://localhost:8080/jpetstore/ (j2ee / j2ee)
 
+### 관리자 문제은행 분류
+
+- `/admin/questions`는 물고기 분류부터 표시합니다. `categoryId`로 동물 분류, `productId`로 해당 분류의 상품을 선택합니다.
+- 기존 `productId` 링크는 상품의 실제 분류를 자동으로 선택합니다. 유형·상태 필터는 선택한 분류와 상품 안에서 적용됩니다.
+- 부족한 문제 안내는 상품별로 펼쳐서 확인할 수 있습니다.
+- 상품 선택은 발행 현황 아래에 표시하며, 상품을 바꿔도 스크롤 위치를 유지합니다.
+
 ### 금붕어 시험 결과 초기화
 
 - 금붕어(`FI-FW-02`) 사전학습 페이지의 응시 이력 아래에서 사용할 수 있습니다.

@@ -165,6 +165,24 @@ class PetLicenseControllerTest {
     verify(examService, never()).resetGoldfishResults(anyString());
   }
 
+  @Test
+  void goldfishAndKoiUseDifferentOriginalImages() {
+    signIn();
+    Product goldfish = new Product();
+    goldfish.setProductId("FI-FW-02");
+    Product koi = new Product();
+    koi.setProductId("FI-FW-01");
+    koi.setDescription("<image src=\"/jpetstore/images/fish3.gif\">Fresh Water fish from Japan");
+    when(catalogService.getProduct("FI-FW-02")).thenReturn(goldfish);
+    when(catalogService.getProduct("FI-FW-01")).thenReturn(koi);
+    ExtendedModelMap goldfishModel = new ExtendedModelMap();
+    ExtendedModelMap koiModel = new ExtendedModelMap();
+    controller.study("FI-FW-02", session, goldfishModel);
+    controller.study("FI-FW-01", session, koiModel);
+    assertThat(goldfishModel.get("studyImage")).isEqualTo("fish2.gif");
+    assertThat(koiModel.get("studyImage")).isEqualTo("fish3.gif");
+  }
+
   private void signIn() {
     Account account = new Account();
     account.setUsername("j2ee");

@@ -212,7 +212,7 @@ public class PetLicenseController {
 
   private String studyImage(Product product) {
     if ("FI-FW-02".equals(product.getProductId())) {
-      return "fish3.gif";
+      return "fish2.gif";
     }
     if (product.getDescription() != null) {
       java.util.regex.Matcher image = java.util.regex.Pattern

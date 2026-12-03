@@ -17,7 +17,7 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-5" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261203-3" />
 
 <div id="Catalog" class="License LicenseStudy">
     <nav class="LicenseBreadcrumb" aria-label="현재 위치"><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><c:out value="${product.name}" /></nav>
@@ -28,8 +28,7 @@
         <p class="LicenseMeta"><c:out value="${policy.riskLevel.label}" /> <span>·</span> 합격 기준 ${policy.passScore}점 <span>·</span> <c:choose><c:when test="${not studyReady}">자료 준비 중</c:when><c:when test="${not empty studyLog}">학습 완료</c:when><c:otherwise>학습 전</c:otherwise></c:choose></p>
     </header>
     <figure class="LicensePetPortrait">
-        <img src="${pageContext.request.contextPath}/images/${studyImage}" alt="JPetStore 상품 참고 사진" />
-        <figcaption>JPetStore 상품 이미지</figcaption>
+        <img src="${pageContext.request.contextPath}/images/${studyImage}" alt="<c:out value='${product.name}' /> 상품 이미지" />
     </figure>
     </div>
     <c:if test="${not empty preparationIssue}"><div class="LicenseNotice" role="status"><strong>아직 준비 중이에요</strong><p class="LicensePreparationIssues"><c:out value="${preparationIssue}" /></p></div></c:if>

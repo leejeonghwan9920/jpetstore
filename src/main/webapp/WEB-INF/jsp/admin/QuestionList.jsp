@@ -16,14 +16,20 @@
 
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-5" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261203-3" />
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 
 <div id="Catalog" class="License LicenseAdmin LicenseAdminList">
 
     <header class="LicenseHeading"><p class="LicenseEyebrow">PET LICENSE · 관리자</p><h2>문제 은행</h2><p class="LicenseLead">문제를 검수하고 시험에 발행합니다.</p></header>
 
-    <h3 class="SectionTitle">상품별 발행 현황</h3>
+    <nav class="LicenseNav LicenseCategoryNav" aria-label="동물 분류">
+        <c:forEach var="category" items="${categoryList}">
+            <a href="${pageContext.request.contextPath}/admin/questions?categoryId=${category.categoryId}"
+               ${category.categoryId == selectedCategory ? 'aria-current="page"' : ''}><c:out value="${categoryNames[category.categoryId]}" /></a>
+        </c:forEach>
+    </nav>
+    <h3 class="SectionTitle"><c:out value="${categoryNames[selectedCategory]}" /> 상품별 발행 현황</h3>
     <p>실제 시험 출제 규칙(지식 4분야, 분야별 문항 수, 위험도별 책임구매 문항)으로 확인합니다.</p>
     <div class="LicenseTableScroll"><table class="LicenseCoverage">
         <tr>
@@ -47,30 +53,24 @@
                 <td>
                     <c:choose>
                         <c:when test="${coverage.ready}"><span class="LicenseStatus">출제 가능</span></c:when>
-                        <c:otherwise><span class="LicenseStatus LicenseStatusPending">준비 중</span><p class="LicensePreparationIssues"><c:out value="${coverage.preparationIssue}" /></p></c:otherwise>
+                        <c:otherwise><span class="LicenseStatus LicenseStatusPending">준비 중</span><details class="LicenseCoverageDetails"><summary>부족한 문제 보기</summary><p class="LicensePreparationIssues"><c:out value="${coverage.preparationIssue}" /></p></details></c:otherwise>
                     </c:choose>
                 </td>
             </tr>
         </c:forEach>
     </table></div>
 
+    <nav class="LicenseNav LicenseProductNav" aria-label="상품별 문제">
+        <c:forEach var="product" items="${productList}">
+            <a href="${pageContext.request.contextPath}/admin/questions?categoryId=${selectedCategory}&amp;productId=${product.productId}"
+               ${product.productId == selectedProductId ? 'aria-current="page"' : ''}><c:out value="${product.name}" /></a>
+        </c:forEach>
+    </nav>
+
     <h3 class="SectionTitle">문제 목록</h3>
     <form action="${pageContext.request.contextPath}/admin/questions" method="get" class="LicenseAdminFilters">
-        상품
-        <select name="productId">
-            <option value="">전체</option>
-            <c:forEach var="coverage" items="${coverageList}">
-                <option value="${coverage.productId}" ${coverage.productId == param.productId ? 'selected' : ''}>
-                    ${coverage.productId} <c:out value="${coverage.productName}" /></option>
-            </c:forEach>
-        </select>
-        분야
-        <select name="area">
-            <option value="">전체</option>
-            <c:forEach var="area" items="${areas}">
-                <option value="${area}" ${area.name() == param.area ? 'selected' : ''}>${area.label}</option>
-            </c:forEach>
-        </select>
+        <input type="hidden" name="categoryId" value="${selectedCategory}" />
+        <input type="hidden" name="productId" value="<c:out value='${selectedProductId}' />" />
         유형
         <select name="type">
             <option value="">전체</option>
@@ -88,10 +88,10 @@
         <input type="submit" value="조회" />
     </form>
 
-    <c:if test="${not empty param.productId}">
-        <p class="ActionRow"><b>${fn:escapeXml(param.productId)} 문제 추가</b>
-            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/new?productId=${fn:escapeXml(param.productId)}">직접 작성</a>
-            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/generate?productId=${fn:escapeXml(param.productId)}">AI 초안 생성</a></p>
+    <c:if test="${not empty selectedProductId}">
+        <p class="ActionRow"><b>${fn:escapeXml(selectedProductId)} 문제 추가</b>
+            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/new?productId=${fn:escapeXml(selectedProductId)}">직접 작성</a>
+            <a class="Button" href="${pageContext.request.contextPath}/admin/questions/generate?productId=${fn:escapeXml(selectedProductId)}">AI 초안 생성</a></p>
     </c:if>
 
     <div class="LicenseTableScroll"><table>
@@ -133,4 +133,5 @@
 
 </div>
 
+<script src="${pageContext.request.contextPath}/js/question-bank.js?v=20261203-1" defer="defer"></script>
 <%@ include file="../common/IncludeBottom.jsp"%>

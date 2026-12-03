@@ -15,13 +15,21 @@
  */
 package org.mybatis.jpetstore.web.controllers;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import javax.servlet.http.HttpSession;
 
+import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.Difficulty;
 import org.mybatis.jpetstore.domain.KnowledgeArea;
+import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.domain.Question;
 import org.mybatis.jpetstore.domain.QuestionStatus;
 import org.mybatis.jpetstore.domain.QuestionType;
+import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.QuestionReviewService;
 import org.mybatis.jpetstore.service.ReviewResult;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
@@ -47,9 +55,11 @@ public class AdminQuestionController {
   private static final String REDIRECT_PREFIX = "redirect:/admin/questions/";
 
   private final QuestionReviewService questionReviewService;
+  private final CatalogService catalogService;
 
-  public AdminQuestionController(QuestionReviewService questionReviewService) {
+  public AdminQuestionController(QuestionReviewService questionReviewService, CatalogService catalogService) {
     this.questionReviewService = questionReviewService;
+    this.catalogService = catalogService;
   }
 
   /**
@@ -61,10 +71,27 @@ public class AdminQuestionController {
   public String list(@RequestParam(value = "productId", required = false) String productId,
       @RequestParam(value = "area", required = false) KnowledgeArea area,
       @RequestParam(value = "type", required = false) QuestionType type,
-      @RequestParam(value = "status", required = false) QuestionStatus status, Model model) {
+      @RequestParam(value = "status", required = false) QuestionStatus status,
+      @RequestParam(value = "categoryId", required = false) String categoryId, Model model) {
     String product = productId == null || productId.isBlank() ? null : productId;
-    model.addAttribute("questionList", questionReviewService.searchQuestions(product, area, type, status));
-    model.addAttribute("coverageList", questionReviewService.getCoverageList());
+    Product requestedProduct = product == null ? null : catalogService.getProduct(product);
+    List<Category> categories = catalogService.getCategoryList();
+    String inferredCategory = requestedProduct == null ? "FISH" : requestedProduct.getCategoryId();
+    String selectedCategory = categories.stream().map(Category::getCategoryId).filter(id -> id.equals(categoryId))
+        .findFirst().orElse(inferredCategory);
+    List<Product> products = catalogService.getProductListByCategory(selectedCategory);
+    Set<String> productIds = products.stream().map(Product::getProductId).collect(Collectors.toSet());
+    String selectedProduct = productIds.contains(product) ? product : null;
+    model.addAttribute("questionList", questionReviewService.searchQuestions(selectedProduct, area, type, status)
+        .stream().filter(q -> productIds.contains(q.getProductId())).collect(Collectors.toList()));
+    model.addAttribute("coverageList", questionReviewService.getCoverageList().stream()
+        .filter(c -> productIds.contains(c.getProductId())).collect(Collectors.toList()));
+    model.addAttribute("categoryList", categories);
+    model.addAttribute("categoryNames",
+        Map.of("FISH", "물고기", "DOGS", "강아지", "CATS", "고양이", "BIRDS", "조류", "REPTILES", "파충류"));
+    model.addAttribute("selectedCategory", selectedCategory);
+    model.addAttribute("selectedProductId", selectedProduct);
+    model.addAttribute("productList", products);
     addOptions(model);
     return LIST_VIEW;
   }
