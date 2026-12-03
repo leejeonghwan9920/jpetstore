@@ -98,11 +98,7 @@ public class ExamQuestionService {
     for (KnowledgeArea area : KnowledgeArea.values()) {
       boolean withEssay = essayAreas.contains(area);
       int availableCount = others.get(area).size() + (withEssay ? 1 : 0);
-      int requiredCount = area == KnowledgeArea.RESPONSIBILITY ? switch (policy.getRiskLevel()) {
-        case NORMAL -> 2;
-        case CAUTION -> 3;
-        case HIGH_RISK -> 4;
-      } : 1;
+      int requiredCount = requiredCount(policy.getRiskLevel(), area);
       if (availableCount < requiredCount) {
         throw new IllegalStateException(area.getLabel() + " 분야의 발행 문제가 부족합니다.");
       }
@@ -126,6 +122,68 @@ public class ExamQuestionService {
       }
     }
     return result;
+  }
+
+  /**
+   * Lists how many more questions must be published before an exam can be composed, ex. "책임구매: 3개 · 서술형 1개", "생활환경:
+   * 1개". An empty list means the published questions are enough (compose still makes the final check).
+   *
+   * @param policy
+   *          the effective policy
+   * @param knowledge
+   *          verified knowledge of the product
+   *
+   * @return the shortages, empty if none
+   */
+  public List<String> getShortages(ExamPolicy policy, List<Knowledge> knowledge) {
+    Map<Long, Knowledge> sources = knowledge.stream().collect(Collectors.toMap(Knowledge::getKnowledgeId, k -> k));
+    Map<KnowledgeArea, Integer> essays = new EnumMap<>(KnowledgeArea.class);
+    Map<KnowledgeArea, Integer> others = new EnumMap<>(KnowledgeArea.class);
+    for (Question question : questionMapper.getPublishedQuestionListByProduct(policy.getProductId())) {
+      if (valid(question, policy, sources)) {
+        (question.getType() == QuestionType.ESSAY ? essays : others).merge(question.getArea(), 1, Integer::sum);
+      }
+    }
+    RiskLevel risk = policy.getRiskLevel();
+    boolean responsibilityEssayMissing = risk != RiskLevel.NORMAL
+        && essays.getOrDefault(KnowledgeArea.RESPONSIBILITY, 0) == 0;
+    boolean otherEssayMissing = risk == RiskLevel.HIGH_RISK && Arrays.stream(KnowledgeArea.values())
+        .noneMatch(area -> area != KnowledgeArea.RESPONSIBILITY && essays.getOrDefault(area, 0) > 0);
+    boolean anyEssayMissing = risk == RiskLevel.NORMAL && essays.isEmpty();
+    List<KnowledgeArea> order = new ArrayList<>(List.of(KnowledgeArea.values()));
+    order.remove(KnowledgeArea.RESPONSIBILITY);
+    order.add(0, KnowledgeArea.RESPONSIBILITY);
+    List<String> result = new ArrayList<>();
+    for (KnowledgeArea area : order) {
+      int available = others.getOrDefault(area, 0) + Math.min(1, essays.getOrDefault(area, 0));
+      int missing = Math.max(0, requiredCount(risk, area) - available);
+      boolean essayMissing = area == KnowledgeArea.RESPONSIBILITY && responsibilityEssayMissing;
+      if (missing > 0 && essayMissing) {
+        result.add(area.getLabel() + ": " + missing + "개 · 서술형 1개");
+      } else if (missing > 0) {
+        result.add(area.getLabel() + ": " + missing + "개");
+      } else if (essayMissing) {
+        result.add(area.getLabel() + ": 서술형 1개");
+      }
+    }
+    if (otherEssayMissing) {
+      result.add(KnowledgeArea.RESPONSIBILITY.getLabel() + " 외 분야: 서술형 1개");
+    }
+    if (anyEssayMissing) {
+      result.add("서술형: 1개");
+    }
+    return result;
+  }
+
+  private static int requiredCount(RiskLevel risk, KnowledgeArea area) {
+    if (area != KnowledgeArea.RESPONSIBILITY) {
+      return 1;
+    }
+    return switch (risk) {
+      case NORMAL -> 2;
+      case CAUTION -> 3;
+      case HIGH_RISK -> 4;
+    };
   }
 
   /**

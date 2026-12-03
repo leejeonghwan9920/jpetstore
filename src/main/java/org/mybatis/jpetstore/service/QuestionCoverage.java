@@ -79,7 +79,7 @@ public class QuestionCoverage {
     return areaPoints.values().stream().mapToInt(Integer::intValue).sum();
   }
 
-  /** Empty if an exam can start, otherwise the reason (ex. 책임구매 분야의 발행 문제가 부족합니다). */
+  /** Empty if an exam can start, otherwise the reason (ex. "발행 문제가 부족합니다.\n책임구매: 3개 · 서술형 1개, 생활환경: 1개"). */
   public String getPreparationIssue() {
     return preparationIssue;
   }
