@@ -55,7 +55,7 @@ class ClaudeAiClientTest {
             "금붕어 수조", "수온 20~24℃"))
         .andRespond(withSuccess(toolResponse("save_questions",
             "{\"questions\":[{\"question\":\"금붕어의 적정 수온은?\",\"options\":[\"10~14℃\",\"20~24℃\",\"28~30℃\",\"35℃ 이상\"],"
-                + "\"answer\":[\"2\"],\"explanation\":\"적정 수온은 20~24℃이다.\"}]}"),
+                + "\"correctOption\":\"20~24℃\",\"explanation\":\"적정 수온은 20~24℃이다.\"}]}"),
             MediaType.APPLICATION_JSON));
 
     List<Question> questions = client.generateQuestions(request(QuestionType.MULTIPLE_CHOICE));
@@ -70,6 +70,19 @@ class ClaudeAiClientTest {
       assertThat(question.getArea()).isEqualTo(KnowledgeArea.ENVIRONMENT);
     });
     server.verify();
+  }
+
+  @Test
+  void multipleChoiceWithoutMatchingCorrectOptionHasNoAnswer() {
+    server.expect(apiCall())
+        .andRespond(withSuccess(toolResponse("save_questions",
+            "{\"questions\":[{\"question\":\"금붕어의 적정 수온은?\",\"options\":[\"10~14℃\",\"20~24℃\",\"28~30℃\",\"35℃ 이상\"],"
+                + "\"correctOption\":\"25℃\",\"explanation\":\"적정 수온은 20~24℃이다.\"}]}"),
+            MediaType.APPLICATION_JSON));
+
+    List<Question> questions = client.generateQuestions(request(QuestionType.MULTIPLE_CHOICE));
+
+    assertThat(questions).singleElement().satisfies(question -> assertThat(question.getAnswer()).isEmpty());
   }
 
   @Test
