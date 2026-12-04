@@ -31,7 +31,7 @@
         <img src="${pageContext.request.contextPath}/images/${studyImage}" alt="<c:out value='${product.name}' /> 상품 이미지" />
     </figure>
     </div>
-    <c:if test="${not empty preparationIssue}"><div class="LicenseNotice" role="status"><strong>아직 준비 중이에요</strong><p class="LicensePreparationIssues"><c:out value="${preparationIssue}" /></p></div></c:if>
+    <c:if test="${not empty preparationIssue}"><div class="LicenseNotice" role="status"><strong>아직 준비 중이에요</strong><p class="LicenseText"><c:out value="${preparationIssue}" /></p></div></c:if>
     <c:if test="${policy.riskLevel == 'HIGH_RISK'}"><div class="LicenseNotice"><strong>입양 전에 꼭 확인해 주세요</strong><p>가정 사육의 어려움과 필요한 전문 시설을 먼저 확인해 주세요. 책임구매 서술형 문제가 포함됩니다.</p></div></c:if>
     <nav class="LicenseNav LicenseStudyNav" aria-label="학습 분야">
         <c:forEach var="area" items="${knowledgeByArea}"><a href="#study-${area.key}"><c:out value="${area.key.label}" /><c:if test="${empty area.value}"><span class="LicenseNavNote">준비 중</span></c:if></a></c:forEach>

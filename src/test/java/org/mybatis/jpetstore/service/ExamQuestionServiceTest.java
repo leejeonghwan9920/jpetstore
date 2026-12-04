@@ -56,13 +56,13 @@ class ExamQuestionServiceTest {
     bank.add(question(12, KnowledgeArea.ENVIRONMENT));
     bank.add(question(13, KnowledgeArea.ENVIRONMENT));
     bank.add(question(21, KnowledgeArea.DAILY_CARE));
-    bank.add(question(31, KnowledgeArea.LONG_ABSENCE));
+    bank.add(essay(31, KnowledgeArea.LONG_ABSENCE));
     bank.add(question(41, KnowledgeArea.RESPONSIBILITY));
     bank.add(question(42, KnowledgeArea.RESPONSIBILITY));
     when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(bank);
     Map<Long, Date> lastUsed = Map.of(11L, new Date(1_000), 12L, new Date(2_000));
 
-    List<ExamQuestion> exam = service.compose(policy(), knowledge(), lastUsed);
+    List<ExamQuestion> exam = service.compose(policy(RiskLevel.NORMAL), knowledge(), lastUsed);
 
     assertThat(exam).filteredOn(q -> q.getArea() == KnowledgeArea.ENVIRONMENT).extracting(ExamQuestion::getQuestionId)
         .containsExactly(13L, 11L);
@@ -70,34 +70,105 @@ class ExamQuestionServiceTest {
   }
 
   @Test
-  void reportsAllMissingAreasWithCounts() {
-    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(List.of());
+  void normalExamHasExactlyOneEssay() {
+    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(bankWithEssays());
 
-    assertThatThrownBy(() -> service.compose(policy(), knowledge())).isInstanceOf(IllegalStateException.class)
-        .hasMessageContaining("생활환경: 발행 문제 1개 부족").hasMessageContaining("일상 관리: 발행 문제 1개 부족")
-        .hasMessageContaining("장기 부재 대응: 발행 문제 1개 부족").hasMessageContaining("책임구매: 발행 문제 2개 부족");
+    for (int i = 0; i < 20; i++) {
+      List<ExamQuestion> exam = service.compose(policy(RiskLevel.NORMAL), knowledge(), Map.of());
+      assertThat(exam).filteredOn(q -> q.getType() == QuestionType.ESSAY).hasSize(1);
+      assertThat(exam.stream().mapToInt(ExamQuestion::getPoints).sum()).isEqualTo(100);
+    }
   }
 
   @Test
-  void reportsMissingEssayEvenWhenResponsibilityCountIsEnough() {
-    ExamPolicy policy = policy();
-    policy.setRiskLevel(RiskLevel.HIGH_RISK);
-    when(questionMapper.getPublishedQuestionListByProduct("P-1"))
-        .thenReturn(List.of(question(41, KnowledgeArea.RESPONSIBILITY), question(42, KnowledgeArea.RESPONSIBILITY),
-            question(43, KnowledgeArea.RESPONSIBILITY), question(44, KnowledgeArea.RESPONSIBILITY)));
+  void cautionExamHasOneEssayInResponsibility() {
+    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(bankWithEssays());
 
-    assertThatThrownBy(() -> service.compose(policy, knowledge())).isInstanceOf(IllegalStateException.class)
-        .hasMessageContaining("생활환경: 발행 문제 1개 부족").hasMessageContaining("일상 관리: 발행 문제 1개 부족")
-        .hasMessageContaining("장기 부재 대응: 발행 문제 1개 부족").hasMessageContaining("책임구매: 서술형 발행 문제 최소 1개 필요")
-        .hasMessageNotContaining("책임구매: 발행 문제");
+    for (int i = 0; i < 20; i++) {
+      List<ExamQuestion> exam = service.compose(policy(RiskLevel.CAUTION), knowledge(), Map.of());
+      assertThat(exam).filteredOn(q -> q.getType() == QuestionType.ESSAY).singleElement()
+          .satisfies(q -> assertThat(q.getArea()).isEqualTo(KnowledgeArea.RESPONSIBILITY));
+      assertThat(exam).filteredOn(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).hasSize(3);
+    }
   }
 
-  private static ExamPolicy policy() {
+  @Test
+  void highRiskExamHasOneResponsibilityEssayAndOneOtherEssay() {
+    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(bankWithEssays());
+
+    for (int i = 0; i < 20; i++) {
+      List<ExamQuestion> exam = service.compose(policy(RiskLevel.HIGH_RISK), knowledge(), Map.of());
+      List<ExamQuestion> essays = exam.stream().filter(q -> q.getType() == QuestionType.ESSAY).toList();
+      assertThat(essays).hasSize(2);
+      assertThat(essays).filteredOn(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).hasSize(1);
+      assertThat(exam).filteredOn(q -> q.getArea() == KnowledgeArea.RESPONSIBILITY).hasSize(4);
+    }
+  }
+
+  @Test
+  void missingEssayStopsTheExam() {
+    List<Question> bank = new ArrayList<>();
+    for (KnowledgeArea area : KnowledgeArea.values()) {
+      bank.add(question(area.ordinal() * 10 + 1, area));
+      bank.add(question(area.ordinal() * 10 + 2, area));
+    }
+    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(bank);
+
+    assertThatThrownBy(() -> service.compose(policy(RiskLevel.NORMAL), knowledge(), Map.of()))
+        .isInstanceOf(IllegalStateException.class).hasMessageContaining("서술형");
+  }
+
+  @Test
+  void listsEveryShortageAtOnce() {
+    List<Question> bank = new ArrayList<>();
+    bank.add(question(1, KnowledgeArea.ENVIRONMENT));
+    bank.add(question(2, KnowledgeArea.RESPONSIBILITY));
+    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(bank);
+
+    assertThat(service.getShortages(policy(RiskLevel.CAUTION), knowledge())).containsExactly("책임구매: 2개 · 서술형 1개",
+        "일상 관리: 1개", "장기 부재 대응: 1개");
+    assertThat(service.getShortages(policy(RiskLevel.NORMAL), knowledge())).containsExactly("책임구매: 1개", "일상 관리: 1개",
+        "장기 부재 대응: 1개", "서술형: 1개");
+    assertThat(service.getShortages(policy(RiskLevel.HIGH_RISK), knowledge())).containsExactly("책임구매: 3개 · 서술형 1개",
+        "일상 관리: 1개", "장기 부재 대응: 1개", "책임구매 외 분야: 서술형 1개");
+  }
+
+  @Test
+  void noShortageWhenTheBankIsEnough() {
+    when(questionMapper.getPublishedQuestionListByProduct("P-1")).thenReturn(bankWithEssays());
+
+    for (RiskLevel risk : RiskLevel.values()) {
+      assertThat(service.getShortages(policy(risk), knowledge())).isEmpty();
+    }
+  }
+
+  private static List<Question> bankWithEssays() {
+    List<Question> bank = new ArrayList<>();
+    long id = 1;
+    for (KnowledgeArea area : KnowledgeArea.values()) {
+      for (int i = 0; i < 4; i++) {
+        bank.add(question(id++, area));
+      }
+      bank.add(essay(id++, area));
+      bank.add(essay(id++, area));
+    }
+    return bank;
+  }
+
+  private static ExamPolicy policy(RiskLevel risk) {
     ExamPolicy policy = new ExamPolicy();
     policy.setProductId("P-1");
-    policy.setRiskLevel(RiskLevel.NORMAL);
+    policy.setRiskLevel(risk);
     policy.setPassScore(80);
     return policy;
+  }
+
+  private static Question essay(long id, KnowledgeArea area) {
+    Question question = question(id, area);
+    question.setType(QuestionType.ESSAY);
+    question.setAnswer(List.of("reference answer"));
+    question.setKeyConcepts(List.of("concept"));
+    return question;
   }
 
   private static List<Knowledge> knowledge() {
@@ -109,6 +180,7 @@ class ExamQuestionServiceTest {
       knowledge.setProductId("P-1");
       knowledge.setArea(area);
       knowledge.setVerified(true);
+      knowledge.setKeyConcepts(List.of("concept"));
       list.add(knowledge);
     }
     return list;

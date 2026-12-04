@@ -21,7 +21,7 @@
 - HSQLDB 내장 DB (단위 테스트)
 - Maven Wrapper, Tomcat 9 (Cargo)
 - JUnit 5, Mockito, AssertJ, Selenide (ScreenTransitionIT)
-- 외부 생성형 AI API (AI 초안 생성, 서술형 채점)
+- Claude API `claude-haiku-5-5` (AI 초안 생성, 서술형 채점)
 
 배포: `develop`에 반영되면 `.github/workflows/deploy.yaml`이 EC2 서버(AWS, 서울)를 최신 `develop`으로 다시 빌드·재시작합니다. 서버 접속 정보는 저장소 Secrets(`EC2_HOST`, `EC2_SSH_KEY`)로만 관리합니다.
 
@@ -42,7 +42,7 @@
 - 로그인 회원은 기존 Controller처럼 세션의 `accountBean`에서 가져옵니다.
 - 외부 AI API는 Service에서 `AiClient` 인터페이스로만 호출하고, HTTP 호출은 Spring `RestTemplate`을 사용합니다. 테스트에서는 Mock으로 바꿀 수 있어야 합니다.
 - 기존 URL, 요청 파라미터, View 이름, 기존 테이블 구조와 초기 데이터를 변경하지 않습니다. 신규 테이블은 `pet_` 접두사를 사용합니다.
-- DB 스키마나 초기 데이터를 바꿀 때는 MySQL 스크립트와 단위 테스트용 HSQLDB 스크립트를 함께 수정합니다. MySQL 스크립트는 앱 시작 시마다 실행되므로 `create table if not exists`, `INSERT IGNORE`로 작성합니다.
+- DB 스키마나 초기 데이터를 바꿀 때는 MySQL 스크립트와 단위 테스트용 HSQLDB 스크립트를 함께 수정합니다. MySQL 스크립트는 앱 시작 시마다 실행되므로 `create table if not exists`, `INSERT IGNORE`로 작성합니다(아래 Pet License 예외 제외).
 - Pet License 지식과 시험 정책은 `03-pet-dataload.sql`이 기준이며 `INSERT ... ON DUPLICATE KEY UPDATE`로 작성합니다. 문제는 `INSERT IGNORE`로 둡니다.
   - 예외: 문제 #1~#9는 개발과 테스트를 위한 Goldfish 샘플이라, 문제 내용만 파일 기준으로 갱신하고 상태는 유지합니다.
 - 선택지, 정답, 필수 개념 같은 목록 값은 도메인에서 `List<String>`으로 다루고, DB에는 `|`로 구분한 문자열로 저장합니다(`StringListTypeHandler`).
@@ -54,7 +54,7 @@
 ## 4. 설정 및 보안
 
 - 비밀번호, 토큰, API 키 등 실제 인증 정보를 저장소에 작성하지 않습니다.
-- AI API 키와 DB 접속 정보(`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)는 환경변수로만 읽습니다. `.env`와 `*.properties`는 `.gitignore`에 포함되어 있으므로, 커밋이 필요한 설정 파일을 추가할 때는 무시 규칙을 먼저 확인합니다.
+- AI API 키(`ANTHROPIC_API_KEY`, 선택 `ANTHROPIC_MODEL`)와 DB 접속 정보(`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)는 환경변수로만 읽습니다. 키가 없으면 `AiClientConfig`가 `MockAiClient`를 씁니다. `.env`와 `*.properties`는 `.gitignore`에 포함되어 있으므로, 커밋이 필요한 설정 파일을 추가할 때는 무시 규칙을 먼저 확인합니다.
 - 새로운 환경변수를 추가하면 `CONTRIBUTING.md`의 설정 및 보안, 테스트 및 검증 항목도 함께 검토합니다.
 - 기존 SQL 초기 데이터 삭제, Docker volume 삭제, Git reset, 강제 푸시 등 복구가 어려운 작업은 사용자 승인 없이 실행하지 않습니다.
 
@@ -84,8 +84,8 @@
 
 - 파일 수정 후 가능한 범위에서 문법, 설정 구조, `git diff --check`를 확인합니다.
 - Maven 빌드나 테스트가 필요하면 실행하지 않고 사용자에게 정확한 명령을 안내합니다.
-  - 빌드·테스트: `docker compose up -d mysql`로 DB를 띄우고 `./mvnw clean verify`
-  - 실행: `docker compose up -d mysql`로 DB를 띄우고 `./mvnw clean package -DskipTests` 후 `./mvnw cargo:run -P tomcat9` → http://localhost:8080/jpetstore/
+  - 빌드·테스트: 로컬 MySQL을 실행하고 `./mvnw clean verify`
+  - 실행: 로컬 MySQL을 실행하고 `./mvnw clean package -DskipTests` 후 `./mvnw cargo:run -P tomcat9` → http://localhost:8080/jpetstore/
 - 실행하지 않은 검증을 성공했다고 표현하지 않습니다.
 - 기존 테스트(단위 테스트, ScreenTransitionIT)에 영향이 있는 변경은 영향 범위를 함께 안내합니다.
 - 최종 안내에는 변경 파일, 예상 영향, 검증한 항목, 사용자가 직접 확인할 항목을 포함합니다.

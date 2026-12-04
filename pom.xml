@@ -72,6 +72,7 @@
     <commons-logging.version>1.4.0</commons-logging.version>
     <hikaricp.version>5.1.0</hikaricp.version>
     <hsqldb.version>2.7.4</hsqldb.version>
+    <jackson.version>2.18.2</jackson.version>
     <mockito.version>5.24.0</mockito.version>
     <mysql-connector-j.version>8.4.0</mysql-connector-j.version>
     <slf4j.version>2.0.20</slf4j.version>
@@ -201,6 +202,12 @@
       <groupId>com.zaxxer</groupId>
       <artifactId>HikariCP</artifactId>
       <version>${hikaricp.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
     </dependency>
 
     <!-- Test dependencies -->

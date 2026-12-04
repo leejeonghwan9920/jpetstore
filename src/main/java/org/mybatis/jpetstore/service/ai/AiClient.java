@@ -22,7 +22,8 @@ import org.mybatis.jpetstore.domain.Question;
 /**
  * Client for the generative AI API.
  * <p>
- * Use this interface instead of calling the API directly. {@link MockAiClient} is used until the real client is added.
+ * Use this interface instead of calling the API directly. {@link AiClientConfig} picks {@link ClaudeAiClient} when
+ * ANTHROPIC_API_KEY is set, otherwise {@link MockAiClient}.
  */
 public interface AiClient {
 

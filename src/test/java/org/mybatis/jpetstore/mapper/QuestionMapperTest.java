@@ -65,7 +65,7 @@ class QuestionMapperTest {
   void getQuestionList() {
     assertThat(mapper.getQuestionList("FI-FW-02", null, null, QuestionStatus.DRAFT)).extracting(Question::getQuestionId)
         .containsExactly(1002L, 1001L, 9L);
-    assertThat(mapper.getQuestionList(null, null, null, null)).hasSize(29);
+    assertThat(mapper.getQuestionList(null, null, null, null)).hasSize(42);
     assertThat(mapper.getQuestionList("FI-FW-02", KnowledgeArea.ENVIRONMENT, QuestionType.OX, null))
         .extracting(Question::getQuestionId).containsExactly(9L);
   }

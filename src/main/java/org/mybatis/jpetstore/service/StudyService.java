@@ -100,8 +100,8 @@ public class StudyService {
     effective.setRiskLevel(policy.getRiskLevel());
     effective.setAreaWeights(policy.getAreaWeights());
     int defaultPassScore = switch (policy.getRiskLevel()) {
-      case NORMAL -> 80;
-      case CAUTION -> 85;
+      case NORMAL -> 70;
+      case CAUTION -> 75;
       case HIGH_RISK -> 90;
     };
     // FR-07: the pass score is a setting (pet_exam_policy.pass_score); the risk level default is used only when unset

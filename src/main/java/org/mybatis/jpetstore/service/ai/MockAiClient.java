@@ -21,7 +21,6 @@ import java.util.List;
 import org.mybatis.jpetstore.domain.Knowledge;
 import org.mybatis.jpetstore.domain.Question;
 import org.mybatis.jpetstore.domain.QuestionType;
-import org.springframework.stereotype.Component;
 
 /**
  * AI client for development and tests. Returns fixed results without calling the API.
@@ -29,7 +28,6 @@ import org.springframework.stereotype.Component;
  * Questions are made from the knowledge text (a different sentence and wording for each question). Essays are graded by
  * checking whether each key concept appears in the answer (spaces ignored).
  */
-@Component
 public class MockAiClient implements AiClient {
 
   private static final List<String> CHOICE_TEMPLATES = List.of("'%s'에 대한 설명으로 옳은 것은?", "다음 중 %s 관련 내용으로 알맞은 것을 고르시오.",

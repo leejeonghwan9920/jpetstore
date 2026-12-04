@@ -140,44 +140,13 @@
   .License .LicenseScore { font-size: 36px; }
 }
 
-/* Team-added management screens share the member learning page controls. */
+/* Member learning and Goldfish reset layout. */
 .LicenseStudyIntro { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 2ex; }
 .LicenseStudyIntro .LicenseHeading { flex: 1; min-width: 0; margin: 0; }
 .LicenseReset { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--pet-line); }
 .LicenseReset p { color: var(--pet-muted); }
 .LicenseReset label { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
 #Catalog.License .LicenseReset button { background: #edf0e8; border-color: #cbd3c2; }
-.LicenseAdmin .LicenseHeading { padding-bottom: 16px; border-bottom: 1px solid var(--pet-line); }
-.LicenseAdmin input:not([type="hidden"]):not([type="submit"]):not([type="checkbox"]),
-.LicenseAdmin select, .LicenseAdmin textarea { box-sizing: border-box; max-width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #cbd3c2; border-radius: 6px; background: #fff; color: var(--pet-ink); font: inherit; vertical-align: middle; }
-.LicenseAdmin textarea { width: 100%; min-height: 110px; resize: vertical; }
-.LicenseAdmin .FormActions, .LicenseAdmin .ActionRow { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 10px; margin: 20px 0; }
-.LicenseAdminFilters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px; background: var(--pet-soft); border-radius: 8px; }
-.LicenseAdminFilters select { max-width: 280px; }
-.LicenseAdmin td, .LicenseAdmin th { padding: 12px; }
-.LicenseAdmin th { white-space: nowrap; }
-.LicenseAdmin tr:hover td { background: #fafbf8; }
-.LicenseAdmin .LicensePreparationIssues { min-width: 220px; font-size: 13px; line-height: 1.6; }
-.LicenseAdmin a:not(.Button) { color: #4b671c; }
-.LicenseStatus { display: inline-block; border-radius: 5px; padding: 3px 8px; background: #edf5dc; color: #3c5711; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.LicenseStatusPending { background: #f4f1e7; color: #75613b; }
 @media (max-width: 560px) {
   .LicenseStudyIntro { flex-direction: column; align-items: stretch; }
 }
-
-.LicenseAdminList table { min-width: 1080px; }
-.LicenseAdminList .LicenseCoverage td:first-child { min-width: 160px; }
-.LicenseAdminList .LicenseCoverage td:first-child a { white-space: nowrap; }
-
-.LicenseAdmin:not(.LicenseAdminList) table { table-layout: fixed; width: 100%; }
-.LicenseAdmin:not(.LicenseAdminList) th { width: 24%; white-space: normal; }
-.LicenseAdmin:not(.LicenseAdminList) td { min-width: 0; }
-.LicenseAdmin:not(.LicenseAdminList) select { width: auto; max-width: 100%; }
-.LicenseAdmin input[type="number"] { width: 90px; }
-
-.LicenseCategoryNav { border-bottom: 1px solid var(--pet-line); padding-bottom: 16px; }
-.LicenseCategoryNav a { padding: 10px 18px; font-weight: 600; }
-.LicenseCategoryNav a[aria-current="page"], .LicenseProductNav a[aria-current="page"] { background: var(--pet-green); color: var(--pet-ink); }
-.LicenseProductNav { margin: 16px 0 24px; }
-.LicenseCoverageDetails { margin-top: 8px; font-size: 13px; }
-.LicenseCoverageDetails summary { cursor: pointer; color: var(--pet-muted); }

@@ -16,28 +16,31 @@
 
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261203-3" />
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-1" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261203-3" />
 
 <c:set var="base" value="${pageContext.request.contextPath}/admin/questions" />
 
 <div id="BackLink">
-    <a href="${base}?productId=${fn:escapeXml(productId)}">문제 목록으로</a>
+    <a href="${base}?productId=${fn:escapeXml(productId)}#question-list">문제 목록으로</a>
 </div>
 <div class="ClearFloat"></div>
 
-<div id="Catalog" class="License LicenseAdmin">
+<div id="Catalog" class="License Admin">
 
-    <h2>${fn:escapeXml(productId)} AI 초안 생성</h2>
-    <p>선택한 검증 지식과 상품 정보만 AI에 전달합니다. 형식 검증을 통과한 문제만 검수 대기 상태로 저장되며, 검수 후 발행해야 시험에 출제됩니다.</p>
+    <header class="LicenseHeading">
+        <h2>${fn:escapeXml(productId)} AI 초안 생성</h2>
+        <p class="LicenseLead">선택한 검증 지식과 상품 정보만 AI에 전달합니다. 형식 검증을 통과한 문제만 검수 대기로 저장되며, 검수 후 발행해야 시험에 출제됩니다.</p>
+    </header>
 
     <form action="${base}/generate" method="post">
         <input type="hidden" name="productId" value="${fn:escapeXml(productId)}" />
-        <div class="LicenseTableScroll"><table>
+        <table class="AdminForm">
             <tr>
                 <th>근거 지식</th>
-                <td style="text-align: left;">
-                    <select name="knowledgeId">
+                <td>
+                    <select name="knowledgeId" class="Wide">
                         <c:forEach var="knowledge" items="${knowledgeList}">
                             <option value="${knowledge.knowledgeId}" ${knowledge.knowledgeId == knowledgeId ? 'selected' : ''}>
                                 #${knowledge.knowledgeId} [${knowledge.area.label}] <c:out value="${knowledge.title}" /></option>
@@ -48,7 +51,7 @@
             </tr>
             <tr>
                 <th>유형 / 난이도</th>
-                <td style="text-align: left;">
+                <td>
                     <select name="type">
                         <c:forEach var="option" items="${types}">
                             <option value="${option}" ${option == type ? 'selected' : ''}>${option.label}</option>
@@ -63,51 +66,56 @@
             </tr>
             <tr>
                 <th>배점 / 개수</th>
-                <td style="text-align: left;">
-                    <input type="number" name="points" min="1" max="100" value="${points}" size="4" />점,
-                    <input type="number" name="count" min="1" max="${maxCount}" value="${count}" size="4" />개 (최대 ${maxCount}개)
+                <td>
+                    <input type="number" name="points" min="1" max="100" value="${points}" size="4" /> 점
+                    <input type="number" name="count" min="1" max="${maxCount}" value="${count}" size="4" /> 개
+                    <span class="AdminHelp">한 번에 최대 ${maxCount}개까지 만들 수 있습니다.</span>
                 </td>
             </tr>
-        </table></div>
-        <div class="FormActions"><input type="submit" value="AI 초안 생성" /></div>
+        </table>
+        <div class="LicenseActions"><input type="submit" value="AI 초안 생성" /></div>
     </form>
 
     <c:if test="${result != null}">
         <h3 class="SectionTitle">생성 결과</h3>
         <c:choose>
             <c:when test="${result.failed}">
-                <p style="color: #c00;"><c:out value="${result.error}" /></p>
+                <ul class="AdminErrors" role="alert"><li><c:out value="${result.error}" /></li></ul>
             </c:when>
             <c:otherwise>
-                <p>저장 ${fn:length(result.savedQuestions)}개, 검증 실패 ${fn:length(result.rejectedDrafts)}개</p>
+                <p class="LicenseExamSummary">저장 ${fn:length(result.savedQuestions)}개 <span>·</span> 검증 실패 ${fn:length(result.rejectedDrafts)}개</p>
                 <c:if test="${not empty result.savedQuestions}">
-                    <div class="LicenseTableScroll"><table>
-                        <tr><th>ID</th><th>유형</th><th>배점</th><th>문제 (검수 대기)</th></tr>
+                    <div class="LicenseTableScroll">
+                    <table>
+                        <tr><th>ID</th><th>유형</th><th class="Num">배점</th><th>문제 (검수 대기)</th></tr>
                         <c:forEach var="question" items="${result.savedQuestions}">
                             <tr>
                                 <td class="NoWrap"><a href="${base}/${question.questionId}">#${question.questionId}</a></td>
                                 <td class="NoWrap">${question.type.label}</td>
-                                <td class="NoWrap">${question.points}</td>
-                                <td style="text-align: left;"><a href="${base}/${question.questionId}"><c:out value="${question.question}" /></a></td>
+                                <td class="Num">${question.points}</td>
+                                <td><a href="${base}/${question.questionId}"><c:out value="${question.question}" /></a></td>
                             </tr>
                         </c:forEach>
-                    </table></div>
-                    <p><a class="Button" href="${base}?productId=${fn:escapeXml(productId)}&amp;status=DRAFT">검수 대기 문제 보러 가기</a></p>
+                    </table>
+                    </div>
+                    <div class="AdminToolbar"><a class="Button" href="${base}?productId=${fn:escapeXml(productId)}&amp;status=DRAFT#question-list">검수 대기 문제 보러 가기</a></div>
                 </c:if>
                 <c:if test="${not empty result.rejectedDrafts}">
                     <h3 class="SectionTitle">검증 실패 (저장되지 않음)</h3>
-                    <div class="LicenseTableScroll"><table>
+                    <div class="LicenseTableScroll">
+                    <table>
                         <tr><th>문제</th><th>실패 이유</th></tr>
                         <c:forEach var="rejected" items="${result.rejectedDrafts}">
                             <tr>
-                                <td style="text-align: left;"><c:out value="${rejected.question.question}" /></td>
-                                <td style="text-align: left; color: #c00;">
+                                <td><c:out value="${rejected.question.question}" /></td>
+                                <td style="color: #9b2c1f;">
                                     <c:forEach var="error" items="${rejected.errors}"><c:out value="${error}" /><br /></c:forEach>
                                 </td>
                             </tr>
                         </c:forEach>
-                    </table></div>
-                    <p>조건을 바꾸거나 다시 생성해 주세요.</p>
+                    </table>
+                    </div>
+                    <p class="Muted">조건을 바꾸거나 다시 생성해 주세요.</p>
                 </c:if>
             </c:otherwise>
         </c:choose>
